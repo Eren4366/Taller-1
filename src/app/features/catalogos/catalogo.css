@@ -1,0 +1,579 @@
+/* ============================================================
+   Estilos compartidos por las pantallas B-6, B-7, B-8 y B-9
+   (Areas, Editoriales, Tipos y Autores)
+============================================================ */
+
+.pagina-catalogo {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.encabezado-pagina {
+  margin-bottom: 24px;
+}
+
+.encabezado-pagina h2 {
+  margin: 0 0 8px;
+  color: #243447;
+  font-size: 25px;
+}
+
+.encabezado-pagina p {
+  margin: 0;
+  color: #687585;
+}
+
+/* ==============================
+   FILTROS
+================================ */
+
+.filtros-catalogo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+  align-items: end;
+}
+
+.campo-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.campo-filtro label {
+  color: #344054;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.campo-filtro input,
+.campo-filtro select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #cfd6df;
+  border-radius: 6px;
+  background: white;
+  color: #344054;
+  font-size: 14px;
+}
+
+.campo-filtro input:focus,
+.campo-filtro select:focus {
+  outline: none;
+  border-color: #245b85;
+  box-shadow: 0 0 0 2px rgba(36, 91, 133, 0.12);
+}
+
+.grupo-busqueda {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grupo-busqueda input {
+  flex: 1;
+}
+
+.btn-buscar,
+.btn-limpiar-busqueda {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #cfd6df;
+  border-radius: 6px;
+  background: white;
+  color: #245b85;
+  cursor: pointer;
+}
+
+.btn-buscar:hover,
+.btn-limpiar-busqueda:hover {
+  background: #eef3f8;
+}
+
+/* ==============================
+   BOTON ADICIONAR
+================================ */
+
+.btn-nuevo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 11px 18px;
+  background: #2457a7;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-nuevo:hover {
+  background: #194581;
+}
+
+/* ==============================
+   TABLA
+================================ */
+
+.tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+  background: white;
+  border: 1px solid #dce2e8;
+  border-radius: 8px;
+}
+
+.tabla-catalogo {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tabla-catalogo th,
+.tabla-catalogo td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e5e9ee;
+  white-space: nowrap;
+}
+
+.tabla-catalogo th {
+  background: #f0f3f7;
+  color: #344054;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tabla-catalogo td {
+  color: #344054;
+  font-size: 14px;
+}
+
+.tabla-catalogo tbody tr:hover {
+  background: #f8fafc;
+}
+
+.mensaje-carga,
+.mensaje-vacio {
+  padding: 24px;
+  text-align: center;
+  color: #687585;
+  background: white;
+  border: 1px solid #dce2e8;
+  border-radius: 8px;
+}
+
+/* ==============================
+   ESTADO
+================================ */
+
+.estado-icono {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.estado-activo {
+  color: #1c7c4a;
+}
+
+.estado-baja {
+  color: #b42318;
+}
+
+/* ==============================
+   ACCIONES
+================================ */
+
+.celda-acciones {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.accion-editar {
+  color: #2457a7;
+}
+
+.accion-editar:hover {
+  background: #e8f0fb;
+}
+
+.accion-eliminar {
+  color: #b42318;
+}
+
+.accion-eliminar:hover {
+  background: #fdecea;
+}
+
+.accion-habilitar {
+  color: #1c7c4a;
+}
+
+.accion-habilitar:hover {
+  background: #e7f6ee;
+}
+
+.accion-ver {
+  color: #475467;
+}
+
+.accion-ver:hover {
+  background: #eef1f5;
+}
+
+/* ==============================
+   PAGINADOR
+================================ */
+
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.informacion-paginacion {
+  color: #687585;
+  font-size: 14px;
+}
+
+.controles-paginacion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-pagina {
+  padding: 8px 14px;
+  border: 1px solid #cfd6df;
+  border-radius: 6px;
+  background: white;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-pagina:hover:not(:disabled) {
+  background: #eef3f8;
+}
+
+.btn-pagina:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.numero-pagina {
+  color: #344054;
+  font-size: 14px;
+}
+
+/* ==============================
+   MODALES
+================================ */
+
+.fondo-modal-mensaje,
+.fondo-modal-confirmacion,
+.fondo-modal-formulario,
+.fondo-modal-detalle {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+/* Capas: el formulario queda debajo del detalle, los mensajes
+   y, por encima de todos, el dialogo de confirmacion (B-5). */
+.fondo-modal-formulario {
+  z-index: 1000;
+}
+
+.fondo-modal-detalle {
+  z-index: 1200;
+}
+
+.fondo-modal-mensaje {
+  z-index: 2000;
+}
+
+.fondo-modal-confirmacion {
+  z-index: 3000;
+}
+
+.modal-mensaje,
+.modal-confirmacion,
+.modal-formulario,
+.modal-detalle {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+}
+
+.modal-formulario {
+  max-width: 560px;
+}
+
+.modal-detalle {
+  max-width: 640px;
+}
+
+.modal-mensaje h3,
+.titulo-confirmacion,
+.encabezado-formulario h2,
+.encabezado-detalle h2 {
+  margin: 0;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e5e9ee;
+  color: #243447;
+  font-size: 19px;
+}
+
+.modal-mensaje p,
+.cuerpo-confirmacion {
+  margin: 0;
+  padding: 20px 22px;
+  color: #475467;
+  line-height: 1.5;
+}
+
+.botones-confirmacion,
+.botones-mensaje,
+.botones-formulario,
+.botones-detalle {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid #e5e9ee;
+}
+
+.botones-mensaje {
+  justify-content: center;
+}
+
+.btn-aceptar,
+.btn-guardar-formulario,
+.btn-mensaje,
+.btn-imprimir {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #2457a7;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-aceptar:hover,
+.btn-guardar-formulario:hover,
+.btn-mensaje:hover,
+.btn-imprimir:hover {
+  background: #194581;
+}
+
+.btn-guardar-formulario:disabled,
+.btn-imprimir:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-cancelar,
+.btn-cancelar-formulario,
+.btn-cerrar-detalle {
+  padding: 10px 18px;
+  border: 1px solid #cfd6df;
+  border-radius: 6px;
+  background: white;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-cancelar:hover,
+.btn-cancelar-formulario:hover,
+.btn-cerrar-detalle:hover {
+  background: #f2f4f7;
+}
+
+/* ==============================
+   FORMULARIO
+================================ */
+
+.encabezado-formulario p {
+  margin: 0;
+  padding: 0 22px 16px;
+  color: #687585;
+  font-size: 14px;
+}
+
+.campos-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+}
+
+.campo-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.campo-formulario label {
+  color: #344054;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.campo-formulario input,
+.campo-formulario select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #cfd6df;
+  border-radius: 6px;
+  color: #344054;
+  font-size: 14px;
+}
+
+.campo-formulario input:focus,
+.campo-formulario select:focus {
+  outline: none;
+  border-color: #245b85;
+  box-shadow: 0 0 0 2px rgba(36, 91, 133, 0.12);
+}
+
+.campo-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.campo-checkbox input {
+  width: 18px;
+  height: 18px;
+}
+
+.campo-checkbox label {
+  font-weight: 600;
+  color: #344054;
+}
+
+.nota-formulario {
+  margin: 0;
+  padding: 0 22px 8px;
+  color: #687585;
+  font-size: 13px;
+}
+
+/* ==============================
+   DETALLE / IMPRESION (B-9)
+================================ */
+
+.area-impresion {
+  padding: 22px;
+}
+
+.titulo-impresion h3 {
+  margin: 0 0 4px;
+  color: #243447;
+}
+
+.titulo-impresion p {
+  margin: 0 0 18px;
+  color: #687585;
+  font-size: 13px;
+}
+
+.tabla-ficha {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-ficha th,
+.tabla-ficha td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e5e9ee;
+  text-align: left;
+  font-size: 14px;
+}
+
+.tabla-ficha th {
+  width: 40%;
+  color: #475467;
+  background: #f8fafc;
+}
+
+.tabla-ficha td {
+  color: #243447;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eef3f8;
+  color: #245b85;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .modal-detalle,
+  .modal-detalle * {
+    visibility: visible;
+  }
+
+  .modal-detalle {
+    position: absolute;
+    inset: 0;
+    max-height: none;
+    box-shadow: none;
+  }
+
+  .botones-detalle {
+    display: none;
+  }
+}

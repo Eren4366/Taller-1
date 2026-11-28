@@ -1,0 +1,245 @@
+<div class="pagina-catalogo">
+
+  <div class="encabezado-pagina">
+    <h2>Gestión de Editoriales</h2>
+    <p>Administración de las editoriales que publican los textos.</p>
+  </div>
+
+  <!-- B-7 [1] y [2] filtros -->
+  <div class="filtros-catalogo">
+
+    <div class="campo-filtro">
+      <label for="buscarEditorial">Nombre de la editorial</label>
+
+      <div class="grupo-busqueda">
+        <input
+          id="buscarEditorial"
+          type="text"
+          [(ngModel)]="busqueda"
+          (keyup.enter)="aplicarBusqueda()"
+          maxlength="40"
+          placeholder="Escriba y presione Enter">
+
+        <button
+          type="button"
+          class="btn-buscar"
+          title="Buscar"
+          (click)="aplicarBusqueda()">
+          <app-icon name="search" [size]="17" />
+        </button>
+
+        @if (busqueda !== '' || busquedaAplicada !== '') {
+          <button
+            type="button"
+            class="btn-limpiar-busqueda"
+            title="Limpiar búsqueda"
+            (click)="limpiarBusqueda()">
+            <app-icon name="x-circle" [size]="17" />
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="campo-filtro">
+      <label for="estadoEditorial">Estado</label>
+      <select
+        id="estadoEditorial"
+        [(ngModel)]="estadoSeleccionado"
+        (ngModelChange)="reiniciarPaginacion()">
+        <option value="Todos">Todos</option>
+        <option value="Activos">Activos</option>
+        <option value="Bajas">Bajas</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- B-7 [8] Adicionar nueva editorial -->
+  <button type="button" class="btn-nuevo" (click)="abrirFormulario()">
+    <app-icon name="plus" [size]="18" />
+    Nueva editorial
+  </button>
+
+  @if (cargando) {
+    <div class="mensaje-carga">Cargando editoriales...</div>
+  } @else if (editorialesFiltradas.length === 0) {
+    <div class="mensaje-vacio">No se encontraron editoriales.</div>
+  } @else {
+
+    <div class="tabla-contenedor">
+      <table class="tabla-catalogo">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre de la editorial</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (editorial of editorialesPaginadas; track editorial.code) {
+            <tr>
+              <td>{{ editorial.code }}</td>
+              <td>{{ editorial.nombre }}</td>
+
+              <td>
+                <span
+                  class="estado-icono"
+                  [class.estado-activo]="editorial.estado === 1"
+                  [class.estado-baja]="editorial.estado !== 1">
+
+                  <app-icon
+                    [name]="editorial.estado === 1 ? 'check-circle' : 'x-circle'"
+                    [size]="18" />
+
+                  {{ obtenerEstado(editorial.estado) }}
+                </span>
+              </td>
+
+              <td class="celda-acciones">
+                <button
+                  type="button"
+                  class="btn-icono accion-editar"
+                  title="Modificar editorial"
+                  (click)="editarEditorial(editorial)">
+                  <app-icon name="edit" [size]="18" />
+                </button>
+
+                @if (editorial.estado === 1) {
+                  <button
+                    type="button"
+                    class="btn-icono accion-eliminar"
+                    title="Eliminar editorial"
+                    (click)="solicitarBaja(editorial)">
+                    <app-icon name="delete" [size]="18" />
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-icono accion-habilitar"
+                    title="Habilitar editorial"
+                    (click)="solicitarAlta(editorial)">
+                    <app-icon name="restore" [size]="18" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- B-7 [3] paginador -->
+    <div class="paginacion">
+      <div class="informacion-paginacion">
+        Mostrando {{ primerRegistro }} a {{ ultimoRegistro }}
+        de {{ editorialesFiltradas.length }} editoriales
+      </div>
+
+      <div class="controles-paginacion">
+        <button
+          class="btn-pagina"
+          [disabled]="paginaActual === 1"
+          (click)="cambiarPagina(paginaActual - 1)">
+          Anterior
+        </button>
+
+        <span class="numero-pagina">
+          Página {{ paginaActual }} de {{ totalPaginas }}
+        </span>
+
+        <button
+          class="btn-pagina"
+          [disabled]="paginaActual === totalPaginas"
+          (click)="cambiarPagina(paginaActual + 1)">
+          Siguiente
+        </button>
+      </div>
+    </div>
+
+  }
+
+</div>
+
+<!-- Mensajes -->
+@if (mostrarMensaje) {
+  <div class="fondo-modal-mensaje">
+    <div class="modal-mensaje">
+      <h3>{{ tituloMensaje }}</h3>
+      <p>{{ textoMensaje }}</p>
+
+      <div class="botones-mensaje">
+        <button type="button" class="btn-mensaje" (click)="cerrarMensajeModal()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- B-5 Confirmacion -->
+@if (mostrarConfirmacion) {
+  <div class="fondo-modal-confirmacion">
+    <div class="modal-confirmacion">
+      <div class="titulo-confirmacion">{{ tituloConfirmacion }}</div>
+      <div class="cuerpo-confirmacion">{{ textoConfirmacion }}</div>
+
+      <div class="botones-confirmacion">
+        <button type="button" class="btn-cancelar" (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+        <button type="button" class="btn-aceptar" (click)="confirmar()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- B-7-1 / B-7-2 Formulario -->
+@if (mostrarFormulario) {
+  <div class="fondo-modal-formulario">
+    <div class="modal-formulario">
+
+      <div class="encabezado-formulario">
+        <h2>{{ modoEdicion ? 'Modificar editorial' : 'Adicionar editorial' }}</h2>
+        <p>Ingrese el nombre de la editorial y confirme la operación.</p>
+      </div>
+
+      <form #formEditorial="ngForm" (ngSubmit)="solicitarGuardar()">
+        <div class="campos-formulario">
+          <div class="campo-formulario">
+            <label for="nombreEditorial">Nombre de la editorial *</label>
+            <input
+              id="nombreEditorial"
+              type="text"
+              name="nombreEditorial"
+              [(ngModel)]="formulario.nombre"
+              required
+              maxlength="40"
+              placeholder="Nombre de la editorial">
+          </div>
+        </div>
+
+        <div class="botones-formulario">
+          <button
+            type="button"
+            class="btn-cancelar-formulario"
+            (click)="cerrarFormulario()"
+            [disabled]="guardando">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="btn-guardar-formulario"
+            [disabled]="formEditorial.invalid || guardando">
+            {{ guardando ? 'Guardando...' : (modoEdicion ? 'Modificar' : 'Guardar') }}
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+}

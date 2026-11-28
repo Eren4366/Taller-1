@@ -1,0 +1,245 @@
+<div class="pagina-catalogo">
+
+  <div class="encabezado-pagina">
+    <h2>Gestión de Áreas</h2>
+    <p>Administración de las áreas a las que pertenecen los textos.</p>
+  </div>
+
+  <!-- B-6 [1] y [2] filtros -->
+  <div class="filtros-catalogo">
+
+    <div class="campo-filtro">
+      <label for="buscarArea">Nombre del área</label>
+
+      <div class="grupo-busqueda">
+        <input
+          id="buscarArea"
+          type="text"
+          [(ngModel)]="busqueda"
+          (keyup.enter)="aplicarBusqueda()"
+          maxlength="40"
+          placeholder="Escriba y presione Enter">
+
+        <button
+          type="button"
+          class="btn-buscar"
+          title="Buscar"
+          (click)="aplicarBusqueda()">
+          <app-icon name="search" [size]="17" />
+        </button>
+
+        @if (busqueda !== '' || busquedaAplicada !== '') {
+          <button
+            type="button"
+            class="btn-limpiar-busqueda"
+            title="Limpiar búsqueda"
+            (click)="limpiarBusqueda()">
+            <app-icon name="x-circle" [size]="17" />
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="campo-filtro">
+      <label for="estadoArea">Estado</label>
+      <select
+        id="estadoArea"
+        [(ngModel)]="estadoSeleccionado"
+        (ngModelChange)="reiniciarPaginacion()">
+        <option value="Todos">Todos</option>
+        <option value="Activos">Activos</option>
+        <option value="Bajas">Bajas</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- B-6 [8] Adicionar nueva área -->
+  <button type="button" class="btn-nuevo" (click)="abrirFormulario()">
+    <app-icon name="plus" [size]="18" />
+    Nueva área
+  </button>
+
+  @if (cargando) {
+    <div class="mensaje-carga">Cargando áreas...</div>
+  } @else if (areasFiltradas.length === 0) {
+    <div class="mensaje-vacio">No se encontraron áreas.</div>
+  } @else {
+
+    <div class="tabla-contenedor">
+      <table class="tabla-catalogo">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre del área</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (area of areasPaginadas; track area.coda) {
+            <tr>
+              <td>{{ area.coda }}</td>
+              <td>{{ area.nombre }}</td>
+
+              <td>
+                <span
+                  class="estado-icono"
+                  [class.estado-activo]="area.estado === 1"
+                  [class.estado-baja]="area.estado !== 1">
+
+                  <app-icon
+                    [name]="area.estado === 1 ? 'check-circle' : 'x-circle'"
+                    [size]="18" />
+
+                  {{ obtenerEstado(area.estado) }}
+                </span>
+              </td>
+
+              <td class="celda-acciones">
+                <button
+                  type="button"
+                  class="btn-icono accion-editar"
+                  title="Modificar área"
+                  (click)="editarArea(area)">
+                  <app-icon name="edit" [size]="18" />
+                </button>
+
+                @if (area.estado === 1) {
+                  <button
+                    type="button"
+                    class="btn-icono accion-eliminar"
+                    title="Eliminar área"
+                    (click)="solicitarBaja(area)">
+                    <app-icon name="delete" [size]="18" />
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-icono accion-habilitar"
+                    title="Habilitar área"
+                    (click)="solicitarAlta(area)">
+                    <app-icon name="restore" [size]="18" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- B-6 [3] paginador -->
+    <div class="paginacion">
+      <div class="informacion-paginacion">
+        Mostrando {{ primerRegistro }} a {{ ultimoRegistro }}
+        de {{ areasFiltradas.length }} áreas
+      </div>
+
+      <div class="controles-paginacion">
+        <button
+          class="btn-pagina"
+          [disabled]="paginaActual === 1"
+          (click)="cambiarPagina(paginaActual - 1)">
+          Anterior
+        </button>
+
+        <span class="numero-pagina">
+          Página {{ paginaActual }} de {{ totalPaginas }}
+        </span>
+
+        <button
+          class="btn-pagina"
+          [disabled]="paginaActual === totalPaginas"
+          (click)="cambiarPagina(paginaActual + 1)">
+          Siguiente
+        </button>
+      </div>
+    </div>
+
+  }
+
+</div>
+
+<!-- Mensajes -->
+@if (mostrarMensaje) {
+  <div class="fondo-modal-mensaje">
+    <div class="modal-mensaje">
+      <h3>{{ tituloMensaje }}</h3>
+      <p>{{ textoMensaje }}</p>
+
+      <div class="botones-mensaje">
+        <button type="button" class="btn-mensaje" (click)="cerrarMensajeModal()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- B-5 Confirmacion -->
+@if (mostrarConfirmacion) {
+  <div class="fondo-modal-confirmacion">
+    <div class="modal-confirmacion">
+      <div class="titulo-confirmacion">{{ tituloConfirmacion }}</div>
+      <div class="cuerpo-confirmacion">{{ textoConfirmacion }}</div>
+
+      <div class="botones-confirmacion">
+        <button type="button" class="btn-cancelar" (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+        <button type="button" class="btn-aceptar" (click)="confirmar()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- B-6-1 / B-6-2 Formulario -->
+@if (mostrarFormulario) {
+  <div class="fondo-modal-formulario">
+    <div class="modal-formulario">
+
+      <div class="encabezado-formulario">
+        <h2>{{ modoEdicion ? 'Modificar área' : 'Adicionar área' }}</h2>
+        <p>Ingrese el nombre del área y confirme la operación.</p>
+      </div>
+
+      <form #formArea="ngForm" (ngSubmit)="solicitarGuardar()">
+        <div class="campos-formulario">
+          <div class="campo-formulario">
+            <label for="nombreArea">Nombre del área *</label>
+            <input
+              id="nombreArea"
+              type="text"
+              name="nombreArea"
+              [(ngModel)]="formulario.nombre"
+              required
+              maxlength="40"
+              placeholder="Nombre del área">
+          </div>
+        </div>
+
+        <div class="botones-formulario">
+          <button
+            type="button"
+            class="btn-cancelar-formulario"
+            (click)="cerrarFormulario()"
+            [disabled]="guardando">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="btn-guardar-formulario"
+            [disabled]="formArea.invalid || guardando">
+            {{ guardando ? 'Guardando...' : (modoEdicion ? 'Modificar' : 'Guardar') }}
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+}

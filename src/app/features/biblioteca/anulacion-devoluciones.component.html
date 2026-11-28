@@ -1,0 +1,223 @@
+<div class="pagina-catalogo">
+
+  <div class="encabezado-pagina">
+    <h2>Anulacion de Devoluciones</h2>
+    <p>
+      Anule devoluciones mal registradas. Los ejemplares volveran a quedar
+      pendientes por devolver.
+    </p>
+  </div>
+
+  <div class="filtros-catalogo">
+    <div class="campo-filtro">
+      <label for="anulacionInicio">Fecha inicio</label>
+      <input id="anulacionInicio" type="date" [(ngModel)]="finiFiltro"
+        (change)="aplicarFiltros()">
+    </div>
+
+    <div class="campo-filtro">
+      <label for="anulacionFin">Fecha fin</label>
+      <input id="anulacionFin" type="date" [(ngModel)]="ffinFiltro"
+        (change)="aplicarFiltros()">
+    </div>
+
+    <div class="campo-filtro">
+      <label for="anulacionNombre">Nombre del estudiante</label>
+      <div class="grupo-busqueda">
+        <input id="anulacionNombre" type="text" [(ngModel)]="nombreFiltro"
+          (keyup.enter)="aplicarFiltros()"
+          placeholder="Escriba y presione Enter">
+        <button type="button" class="btn-buscar" title="Buscar"
+          (click)="aplicarFiltros()">
+          <app-icon name="search" [size]="17" />
+        </button>
+      </div>
+    </div>
+
+    <div class="campo-filtro">
+      <label for="anulacionEstado">Estado</label>
+      <select id="anulacionEstado" [(ngModel)]="estadoFiltro"
+        (ngModelChange)="aplicarFiltros()">
+        <option [ngValue]="null">Todos</option>
+        <option [ngValue]="1">Activos</option>
+        <option [ngValue]="0">Bajas</option>
+      </select>
+    </div>
+  </div>
+
+  <button type="button" class="btn-cancelar" (click)="limpiarFiltros()">
+    Limpiar filtros
+  </button>
+
+  @if (cargando) {
+    <div class="mensaje-carga">Cargando devoluciones...</div>
+  } @else if (devoluciones.length === 0) {
+    <div class="mensaje-vacio">No se encontraron devoluciones.</div>
+  } @else {
+
+    <div class="tabla-contenedor">
+      <table class="tabla-catalogo">
+        <thead>
+          <tr>
+            <th>Codigo</th>
+            <th>Fecha</th>
+            <th>Titular</th>
+            <th>Prestamo</th>
+            <th>Registrado por</th>
+            <th>Ejemplares</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (devolucion of devolucionesPaginadas; track devolucion.codd) {
+            <tr>
+              <td>{{ devolucion.codd }}</td>
+              <td>{{ devolucion.fecha }}</td>
+              <td>{{ devolucion.persona }}</td>
+              <td>{{ devolucion.codp }}</td>
+              <td>{{ devolucion.login }}</td>
+              <td>{{ devolucion.cantidad }}</td>
+              <td>
+                <span class="estado-icono"
+                  [class.estado-activo]="devolucion.estado === 1"
+                  [class.estado-baja]="devolucion.estado !== 1">
+                  <app-icon
+                    [name]="devolucion.estado === 1 ? 'check-circle' : 'x-circle'"
+                    [size]="18" />
+                  {{ estadoTexto(devolucion.estado) }}
+                </span>
+              </td>
+              <td class="celda-acciones">
+                <button type="button" class="btn-icono accion-ver"
+                  title="Ver detalle" (click)="verDetalle(devolucion)">
+                  <app-icon name="eye" [size]="18" />
+                </button>
+                @if (devolucion.estado === 1) {
+                  <button type="button" class="btn-icono accion-eliminar"
+                    title="Anular devolucion"
+                    (click)="solicitarAnular(devolucion)">
+                    <app-icon name="delete" [size]="18" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginacion">
+      <div class="informacion-paginacion">
+        Mostrando {{ primerRegistro }} a {{ ultimoRegistro }}
+        de {{ devoluciones.length }} devoluciones
+      </div>
+      <div class="controles-paginacion">
+        <button class="btn-pagina" [disabled]="paginaActual === 1"
+          (click)="cambiarPagina(paginaActual - 1)">
+          Anterior
+        </button>
+        <span class="numero-pagina">
+          Pagina {{ paginaActual }} de {{ totalPaginas }}
+        </span>
+        <button class="btn-pagina"
+          [disabled]="paginaActual === totalPaginas"
+          (click)="cambiarPagina(paginaActual + 1)">
+          Siguiente
+        </button>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Detalle de la devolucion (solo lectura) -->
+@if (detalle != null) {
+  <div class="fondo-modal-detalle">
+    <div class="modal-detalle">
+      <div class="encabezado-detalle">
+        <h2>Devolucion {{ detalle.codd }}</h2>
+      </div>
+      <div class="area-impresion">
+        <table class="tabla-ficha">
+          <tr><th>Titular</th><td>{{ detalle.persona }}</td></tr>
+          <tr><th>Prestamo</th><td>{{ detalle.codp }}</td></tr>
+          <tr><th>Registrado por</th><td>{{ detalle.login }}</td></tr>
+          <tr><th>Fecha</th><td>{{ detalle.fecha }}</td></tr>
+          <tr><th>Estado</th><td>{{ estadoTexto(detalle.estado) }}</td></tr>
+        </table>
+
+        <h3>Ejemplares devueltos</h3>
+        <table class="tabla-ficha">
+          <thead>
+            <tr>
+              <th>Inventario</th>
+              <th>Titulo</th>
+              <th>Autores</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ejemplar of detalle.ejemplares; track ejemplar.codinv) {
+              <tr>
+                <td>{{ ejemplar.codinv }}</td>
+                <td>{{ ejemplar.titulo }}</td>
+                <td>{{ ejemplar.autores }}</td>
+              </tr>
+            }
+            @if (detalle.ejemplares.length === 0) {
+              <tr>
+                <td colspan="3">Sin ejemplares registrados.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="botones-detalle">
+        <button type="button" class="btn-cerrar-detalle"
+          (click)="cerrarDetalle()">
+          Cerrar
+        </button>
+        @if (detalle.estado === 1) {
+          <button type="button" class="btn-imprimir"
+            [disabled]="guardando" (click)="anularDesdeDetalle()">
+            Anular devolucion
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Mensajes -->
+@if (mostrarMensaje) {
+  <div class="fondo-modal-mensaje">
+    <div class="modal-mensaje">
+      <h3>{{ tituloMensaje }}</h3>
+      <p>{{ textoMensaje }}</p>
+      <div class="botones-mensaje">
+        <button type="button" class="btn-mensaje"
+          (click)="cerrarMensajeModal()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- B-5 Confirmacion -->
+@if (mostrarConfirmacion) {
+  <div class="fondo-modal-confirmacion">
+    <div class="modal-confirmacion">
+      <div class="titulo-confirmacion">{{ tituloConfirmacion }}</div>
+      <div class="cuerpo-confirmacion">{{ textoConfirmacion }}</div>
+      <div class="botones-confirmacion">
+        <button type="button" class="btn-cancelar"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+        <button type="button" class="btn-aceptar" (click)="confirmar()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}

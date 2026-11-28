@@ -1,0 +1,253 @@
+<div class="pagina-catalogo">
+
+  <div class="encabezado-pagina">
+    <h2>Gestion de Ejemplares</h2>
+    <p>Ejemplares disponibles de cada texto de la biblioteca.</p>
+  </div>
+
+  <div class="barra-superior">
+    <div class="campo-filtro">
+      <label for="textoEjemplar">Texto</label>
+      <select id="textoEjemplar" [(ngModel)]="textoSeleccionado"
+        (ngModelChange)="cambiarTexto()">
+        @for (texto of textos; track texto.codt) {
+          <option [ngValue]="texto.codt">
+            {{ texto.titulo }}{{ texto.estado === 1 ? '' : ' (baja)' }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="campo-filtro">
+      <label for="estadoEjemplar">Estado</label>
+      <select id="estadoEjemplar" [(ngModel)]="estadoFiltro"
+        (ngModelChange)="cambiarTexto()">
+        <option [ngValue]="null">Todos</option>
+        <option [ngValue]="1">Activos</option>
+        <option [ngValue]="0">Bajas</option>
+      </select>
+    </div>
+
+    <button type="button" class="btn-nuevo" (click)="abrirFormulario()"
+      [disabled]="textoSeleccionado === null">
+      <app-icon name="plus" [size]="18" />
+      Nuevo ejemplar
+    </button>
+  </div>
+
+  @if (textoSeleccionado === null) {
+    <div class="mensaje-vacio">
+      No hay textos registrados. Registre un texto en la pantalla
+      "Textos" para poder agregar ejemplares.
+    </div>
+  } @else {
+
+    <div class="resumen-texto">
+      <span>
+        Texto: <strong>{{ textoActual?.titulo }}</strong>
+      </span>
+      <span>
+        Ejemplares encontrados: <strong>{{ ejemplares.length }}</strong>
+      </span>
+    </div>
+
+    @if (cargando) {
+      <div class="mensaje-carga">Cargando ejemplares...</div>
+    } @else if (ejemplares.length === 0) {
+      <div class="mensaje-vacio">El texto no tiene ejemplares registrados.</div>
+    } @else {
+
+      <div class="tabla-contenedor">
+        <table class="tabla-catalogo">
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>Texto</th>
+              <th>Disponibilidad</th>
+              <th>Estado</th>
+              <th>Registrado por</th>
+              <th>Anulado por</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ejemplar of ejemplaresPaginados; track ejemplar.codinv) {
+              <tr>
+                <td>{{ ejemplar.codinv }}</td>
+                <td>{{ textoActual?.titulo }}</td>
+                <td>
+                  <span class="badge">
+                    {{ disponibilidad(ejemplar.disponible) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="estado-icono"
+                    [class.estado-activo]="ejemplar.estado === 1"
+                    [class.estado-baja]="ejemplar.estado !== 1">
+                    <app-icon
+                      [name]="ejemplar.estado === 1 ? 'check-circle' : 'x-circle'"
+                      [size]="18" />
+                    {{ estadoTexto(ejemplar.estado) }}
+                  </span>
+                </td>
+                <td>{{ ejemplar.perResp || '-' }}</td>
+                <td>{{ ejemplar.perAnula || '-' }}</td>
+                <td class="celda-acciones">
+                  <button type="button" class="btn-icono accion-editar"
+                    title="Modificar numero de inventario"
+                    (click)="abrirRenumerar(ejemplar)">
+                    <app-icon name="edit" [size]="18" />
+                  </button>
+                  @if (ejemplar.estado === 1) {
+                    <button type="button" class="btn-icono accion-eliminar"
+                      title="Eliminar ejemplar" (click)="solicitarBaja(ejemplar)">
+                      <app-icon name="delete" [size]="18" />
+                    </button>
+                  } @else {
+                    <button type="button" class="btn-icono accion-habilitar"
+                      title="Habilitar ejemplar" (click)="solicitarAlta(ejemplar)">
+                      <app-icon name="restore" [size]="18" />
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion">
+        <div class="informacion-paginacion">
+          Mostrando {{ primerRegistro }} a {{ ultimoRegistro }}
+          de {{ ejemplares.length }} ejemplares
+        </div>
+        <div class="controles-paginacion">
+          <button class="btn-pagina" [disabled]="paginaActual === 1"
+            (click)="cambiarPagina(paginaActual - 1)">
+            Anterior
+          </button>
+          <span class="numero-pagina">
+            Pagina {{ paginaActual }} de {{ totalPaginas }}
+          </span>
+          <button class="btn-pagina"
+            [disabled]="paginaActual === totalPaginas"
+            (click)="cambiarPagina(paginaActual + 1)">
+            Siguiente
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<!-- B-11.1 Adicionar ejemplar -->
+@if (mostrarFormulario) {
+  <div class="fondo-modal-formulario">
+    <div class="modal-formulario">
+      <div class="encabezado-formulario">
+        <h2>Adicionar ejemplar</h2>
+        <p>El ejemplar se crea como libre y activo.</p>
+      </div>
+
+      <form #formEjemplar="ngForm" (ngSubmit)="solicitarGuardar()">
+        <div class="campos-formulario">
+          <div class="campo-formulario">
+            <label>Texto</label>
+            <input type="text" [value]="textoActual?.titulo" disabled>
+          </div>
+
+          <div class="campo-formulario">
+            <label for="perRespEjemplar">Registrado por</label>
+            <input id="perRespEjemplar" name="perRespEjemplar" type="text"
+              maxlength="15" [(ngModel)]="nuevoPerResp"
+              placeholder="Login del usuario">
+          </div>
+        </div>
+
+        <div class="botones-formulario">
+          <button type="button" class="btn-cancelar-formulario"
+            [disabled]="guardando" (click)="cerrarFormulario()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-guardar-formulario"
+            [disabled]="formEjemplar.invalid || guardando">
+            {{ guardando ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- B-11.2 Modificar numero de inventario -->
+@if (ejemplarRenumerar != null) {
+  <div class="fondo-modal-formulario">
+    <div class="modal-formulario">
+      <div class="encabezado-formulario">
+        <h2>Modificar ejemplar</h2>
+        <p>Cambie el numero de inventario del ejemplar seleccionado.</p>
+      </div>
+
+      <form #formRenumerar="ngForm" (ngSubmit)="solicitarRenumerar()">
+        <div class="campos-formulario">
+          <div class="campo-formulario">
+            <label>Dato anterior</label>
+            <input type="text" [value]="ejemplarRenumerar.codinv" disabled>
+          </div>
+
+          <div class="campo-formulario">
+            <label for="nuevoCodinv">Nro. inventario nuevo *</label>
+            <input id="nuevoCodinv" name="nuevoCodinv" type="number"
+              min="1" [(ngModel)]="nuevoCodinv" required>
+          </div>
+        </div>
+
+        <div class="botones-formulario">
+          <button type="button" class="btn-cancelar-formulario"
+            [disabled]="guardando" (click)="cerrarRenumerar()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-guardar-formulario"
+            [disabled]="formRenumerar.invalid || guardando">
+            {{ guardando ? 'Guardando...' : 'Modificar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Mensajes -->
+@if (mostrarMensaje) {
+  <div class="fondo-modal-mensaje">
+    <div class="modal-mensaje">
+      <h3>{{ tituloMensaje }}</h3>
+      <p>{{ textoMensaje }}</p>
+      <div class="botones-mensaje">
+        <button type="button" class="btn-mensaje"
+          (click)="cerrarMensajeModal()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- B-5 Confirmacion -->
+@if (mostrarConfirmacion) {
+  <div class="fondo-modal-confirmacion">
+    <div class="modal-confirmacion">
+      <div class="titulo-confirmacion">{{ tituloConfirmacion }}</div>
+      <div class="cuerpo-confirmacion">{{ textoConfirmacion }}</div>
+      <div class="botones-confirmacion">
+        <button type="button" class="btn-cancelar"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+        <button type="button" class="btn-aceptar" (click)="confirmar()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}

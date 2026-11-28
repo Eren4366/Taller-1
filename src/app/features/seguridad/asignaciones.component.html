@@ -1,0 +1,187 @@
+<div class="pagina-catalogo">
+
+  <div class="encabezado-pagina">
+    <h2>{{ titulo }}</h2>
+    <p>{{ descripcion }}</p>
+  </div>
+
+  @if (cargando) {
+    <div class="mensaje-carga">Cargando asignaciones...</div>
+  } @else {
+
+    <div class="filtros-catalogo">
+      <div class="campo-filtro">
+        <label for="filtroObjetivo">Filtro de {{ etiquetaObjetivo }}</label>
+        <div class="grupo-busqueda">
+          <input id="filtroObjetivo" type="text"
+            [(ngModel)]="filtroObjetivo" (keyup.enter)="aplicarFiltros()"
+            placeholder="Escriba y presione Enter">
+          <button type="button" class="btn-buscar" title="Filtrar"
+            (click)="aplicarFiltros()">
+            <app-icon name="search" [size]="17" />
+          </button>
+        </div>
+      </div>
+
+      <div class="campo-filtro">
+        <label for="filtroItem">Filtro de {{ etiquetaItems }}</label>
+        <div class="grupo-busqueda">
+          <input id="filtroItem" type="text" [(ngModel)]="filtroItem"
+            (keyup.enter)="aplicarFiltros()"
+            placeholder="Escriba y presione Enter">
+          <button type="button" class="btn-buscar" title="Filtrar"
+            (click)="aplicarFiltros()">
+            <app-icon name="search" [size]="17" />
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-cancelar" (click)="limpiarFiltros()">
+        Limpiar filtros
+      </button>
+    </div>
+
+    <div class="disposicion">
+
+      <!-- Selector del objetivo -->
+      <div class="panel">
+        <div class="panel-titulo">
+          <span>{{ etiquetaObjetivo }}</span>
+          <span>{{ objetivosFiltrados.length }}</span>
+        </div>
+
+        <div class="lista-objetivos">
+          @for (objetivo of objetivosFiltrados; track objetivo.id) {
+            <label class="objetivo"
+              [class.seleccionado]="seleccionado === objetivo.id">
+              <input type="radio" name="objetivo"
+                [checked]="seleccionado === objetivo.id"
+                (change)="seleccionarObjetivo(objetivo)">
+              <span class="datos">
+                <strong>{{ objetivo.nombre }}</strong>
+                <small>{{ objetivo.detalle }}</small>
+              </span>
+            </label>
+          }
+          @if (objetivosFiltrados.length === 0) {
+            <div class="mensaje-vacio">No hay coincidencias.</div>
+          }
+        </div>
+      </div>
+
+      <!-- Listas de asignacion -->
+      <div>
+        @if (seleccionado == null) {
+          <div class="mensaje-vacio">
+            Seleccione un elemento de la lista para gestionar sus
+            asignaciones.
+          </div>
+        } @else {
+          <div class="columnas">
+
+            <div class="panel">
+              <div class="panel-titulo">
+                <span>SI asignados</span>
+                <span>{{ asignados.length }}</span>
+              </div>
+
+              <div class="items">
+                @for (item of asignadosPaginados; track item.id) {
+                  <div class="item">
+                    <span class="datos">
+                      <strong>{{ item.nombre }}</strong>
+                      <small>{{ item.detalle }}</small>
+                    </span>
+                    <button type="button" class="btn-mini quitar"
+                      [disabled]="guardando" (click)="quitar(item)">
+                      Quitar
+                    </button>
+                  </div>
+                }
+                @if (asignados.length === 0) {
+                  <div class="mensaje-vacio">Sin asignaciones.</div>
+                }
+              </div>
+
+              <div class="pie-panel">
+                <span>Pagina {{ paginaAsignados }} de {{ totalPaginasAsignados }}</span>
+                <span style="display: flex; gap: 6px;">
+                  <button class="btn-pagina"
+                    [disabled]="paginaAsignados === 1"
+                    (click)="cambiarPaginaAsignados(paginaAsignados - 1)">
+                    Anterior
+                  </button>
+                  <button class="btn-pagina"
+                    [disabled]="paginaAsignados === totalPaginasAsignados"
+                    (click)="cambiarPaginaAsignados(paginaAsignados + 1)">
+                    Siguiente
+                  </button>
+                </span>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-titulo">
+                <span>NO asignados</span>
+                <span>{{ noAsignados.length }}</span>
+              </div>
+
+              <div class="items">
+                @for (item of noAsignadosPaginados; track item.id) {
+                  <div class="item">
+                    <span class="datos">
+                      <strong>{{ item.nombre }}</strong>
+                      <small>{{ item.detalle }}</small>
+                    </span>
+                    <button type="button" class="btn-mini"
+                      [disabled]="guardando" (click)="asignar(item)">
+                      Asignar
+                    </button>
+                  </div>
+                }
+                @if (noAsignados.length === 0) {
+                  <div class="mensaje-vacio">Todos estan asignados.</div>
+                }
+              </div>
+
+              <div class="pie-panel">
+                <span>
+                  Pagina {{ paginaNoAsignados }} de
+                  {{ totalPaginasNoAsignados }}
+                </span>
+                <span style="display: flex; gap: 6px;">
+                  <button class="btn-pagina"
+                    [disabled]="paginaNoAsignados === 1"
+                    (click)="cambiarPaginaNoAsignados(paginaNoAsignados - 1)">
+                    Anterior
+                  </button>
+                  <button class="btn-pagina"
+                    [disabled]="paginaNoAsignados === totalPaginasNoAsignados"
+                    (click)="cambiarPaginaNoAsignados(paginaNoAsignados + 1)">
+                    Siguiente
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Mensajes -->
+@if (mostrarMensaje) {
+  <div class="fondo-modal-mensaje">
+    <div class="modal-mensaje">
+      <h3>{{ tituloMensaje }}</h3>
+      <p>{{ textoMensaje }}</p>
+      <div class="botones-mensaje">
+        <button type="button" class="btn-mensaje"
+          (click)="cerrarMensajeModal()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}

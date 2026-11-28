@@ -1,0 +1,291 @@
+<div class="layout">
+
+  <!-- ENCABEZADO -->
+  <header class="header">
+
+    <div class="logo-sistema">
+      <img
+      src="fotos/biblioteca_logo.png"
+      alt="Biblioteca logo"
+      class="biblioteca-logo">
+      <span>Gestión de Bibliotecas</span>
+    </div>
+
+    <button class="btn-menu" (click)="toggleMenu()">
+      ☰
+    </button>
+
+    <div class="informacion-fecha">
+
+  <div class="fecha">
+    {{ fechaActual }}
+  </div>
+
+  @if (conectado) {
+    <div class="contador-libros">
+      <app-icon name="book-open" [size]="16" />
+
+      <span>
+        - {{ librosPrestados }}
+      </span>
+    </div>
+  }
+
+</div>
+
+    <div class="usuario">
+      <select
+        [(ngModel)]="rolSeleccionado"
+        (ngModelChange)="cargarMenus()"
+        [disabled]="roles.length === 0"
+        title="Rol del usuario conectado">
+
+        @if (roles.length === 0) {
+          <option [ngValue]="null">Invitado</option>
+        }
+
+        @for (rol of roles; track rol.codr) {
+          <option [ngValue]="rol.codr">
+            {{ rol.nombre }}
+          </option>
+        }
+      </select>
+
+      <div class="icono-usuario" (click)="abrirUsuario()">
+        <img
+        [src]="fotoUsuario"
+        (error)="usarFotoPorDefecto($event)"
+        alt="Usuario"
+        class="imagen-icono-usuario">
+      </div>
+    </div>
+  </header>
+  <!-- VENTANA DEL USUARIO -->
+  @if (mostrarUsuario) {
+    <div
+    class="fondo-modal-usuario"
+    (click)="cerrarModalUsuario()">
+
+    <div class="ventana-usuario" (click)="$event.stopPropagation()">
+      <div class="contenido-usuario">
+
+      <!-- FOTO -->
+      <div class="bloque-foto">
+        <img
+        class="foto-usuario" 
+        [src]="fotoUsuario"
+        (error)="usarFotoPorDefecto($event)"
+        alt="Foto del usuario">
+
+        <button class="cambiar-foto" (click)="abrirModalFoto()">
+          Cambiar foto
+        </button>
+      </div>
+
+      <!-- NOMBRE -->
+      <div class="bloque-nombre">
+        <span>
+          {{ usuarioConectado }}
+        </span>
+      </div>
+      </div>
+      <!-- BOTON CONECTARSE -->
+      <div class="pie-ventana">
+        <button
+          class="btn-conectar"
+          (click)="accionConexion()">
+
+          <app-icon
+            [name]="conectado ? 'logout' : 'login'"
+            [size]="17" />
+
+          @if (conectado){
+            Desconectar
+          }@else{
+            Conectarse
+          }
+        </button>
+      </div>
+    </div>
+    </div>
+  }
+
+  <!-- B-3.2 MODIFICAR FOTO -->
+  @if (mostrarModalFoto) {
+    <div class="fondo-modal-foto">
+      <div class="modal-foto">
+
+        <div class="titulo-modal-foto">
+          Modificar foto del usuario
+        </div>
+
+        <div class="cuerpo-modal-foto">
+          <img
+            class="vista-foto"
+            [src]="fotoPrevia"
+            (error)="usarFotoPorDefecto($event)"
+            alt="Vista previa de la foto">
+
+          <input
+            type="file"
+            #inputFotoModal
+            accept="image/*"
+            hidden
+            (change)="seleccionarFoto($event)">
+
+          <button
+            type="button"
+            class="btn-seleccionar-imagen"
+            (click)="inputFotoModal.click()">
+            <app-icon name="camera" [size]="17" />
+            Seleccionar imagen
+          </button>
+        </div>
+
+        <div class="botones-modal-foto">
+          <button
+            type="button"
+            class="btn-aceptar"
+            [disabled]="fotoSeleccionada == null"
+            (click)="modificarFoto()">
+            Modificar
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cerrarModalFoto()">
+            Cancelar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+  @if(mostrarLogin){    <div class="fondo-modal">
+
+    <div class="modal-login">
+
+      <div class="modal-titulo">
+        Conexión al Sistema
+      </div>
+
+      <div class="modal-contenido">
+
+        <div class="campo-login">
+
+          <label>Usuario:</label>
+
+          <input
+            type="text"
+            [(ngModel)]="usuarioLogin">
+
+        </div>
+
+        <div class="campo-login">
+
+          <label>Contraseña:</label>
+
+          <input
+            type="password"
+            [(ngModel)]="passwordLogin"
+            (keyup.enter)="iniciarSesion()">
+
+        </div>
+
+      </div>
+
+      <div class="modal-botones">
+
+        <button
+          class="btn-aceptar"
+          (click)="iniciarSesion()">
+
+          Aceptar
+
+        </button>
+
+        <button
+          class="btn-cancelar"
+          (click)="cerrarLogin()">
+
+          Cancelar
+
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- CUERPO -->
+  <div class="cuerpo-sistema">
+  <!-- MENÚ PRINCIPAL  -->
+  <aside class="menu-lateral"
+  [class.menu-abierto]="menuAbierto">
+
+    @if (!conectado) {
+      <div class="menu-invitado">
+        <p>Conéctese para visualizar las opciones de su rol.</p>
+        <button class="opcion-menu btn-menu-login" (click)="abrirLogin()">
+          <app-icon name="login" [size]="17" />
+          Conectarse
+        </button>
+      </div>
+    } @else {
+
+      @for (grupo of obtenerMenus(); track grupo.codr + '-' + grupo.codm) {
+        <div class="grupo-menu">
+          <div class="titulo-grupo">
+            <app-icon name="books" [size]="16" />
+            <span>{{ grupo.nombre }}</span>
+          </div>
+          <div class="opciones-grupo">
+            @for (opcion of grupo.opciones; track opcion.codp) {
+              <button class="opcion-menu" (click)="seleccionarOpcion(opcion)">
+                {{ opcion.nombre }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (obtenerMenus().length === 0) {
+        <p class="mensaje-menu-vacio">
+          El rol seleccionado no tiene opciones asignadas.
+        </p>
+      }
+    }
+  </aside>
+
+    <!-- AREA DE CONTENIDOS -->
+    <main class="contenido">
+
+      <!-- Aquí se mostrarán las demás páginas -->
+      <router-outlet></router-outlet>
+
+      <!-- Mensaje temporal -->
+    </main>
+  </div>
+
+</div>
+
+@if (mostrarMensaje) {
+  <div class="fondo-modal-mensaje">
+    <div class="modal-mensaje">
+      <div class="titulo-mensaje">
+        {{ tituloMensaje }}
+      </div>
+      <div class="contenido-mensaje">
+        {{ textoMensaje }}
+      </div>
+      <div class="botones-mensaje">
+        <button
+          class="btn-mensaje"
+          (click)="cerrarMensajeModal()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}

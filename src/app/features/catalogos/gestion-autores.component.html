@@ -1,0 +1,386 @@
+<div class="pagina-catalogo">
+
+  <div class="encabezado-pagina">
+    <h2>Gestión de Autores</h2>
+    <p>Administración de los autores de los textos de la biblioteca.</p>
+  </div>
+
+  <!-- B-9 [1] y [2] filtros -->
+  <div class="filtros-catalogo">
+
+    <div class="campo-filtro">
+      <label for="buscarAutor">
+        Buscar por Nombre + Apellido paterno + Apellido materno
+      </label>
+
+      <div class="grupo-busqueda">
+        <input
+          id="buscarAutor"
+          type="text"
+          [(ngModel)]="busqueda"
+          (keyup.enter)="aplicarBusqueda()"
+          placeholder="Escriba y presione Enter">
+
+        <button
+          type="button"
+          class="btn-buscar"
+          title="Buscar"
+          (click)="aplicarBusqueda()">
+          <app-icon name="search" [size]="17" />
+        </button>
+
+        @if (busqueda !== '' || busquedaAplicada !== '') {
+          <button
+            type="button"
+            class="btn-limpiar-busqueda"
+            title="Limpiar búsqueda"
+            (click)="limpiarBusqueda()">
+            <app-icon name="x-circle" [size]="17" />
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="campo-filtro">
+      <label for="estadoAutor">Estado</label>
+      <select
+        id="estadoAutor"
+        [(ngModel)]="estadoSeleccionado"
+        (ngModelChange)="reiniciarPaginacion()">
+        <option value="Todos">Todos</option>
+        <option value="Activos">Activos</option>
+        <option value="Bajas">Bajas</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- B-9 [9] Adicionar nuevo autor -->
+  <button type="button" class="btn-nuevo" (click)="abrirFormulario()">
+    <app-icon name="plus" [size]="18" />
+    Nuevo autor
+  </button>
+
+  @if (cargando) {
+    <div class="mensaje-carga">Cargando autores...</div>
+  } @else if (autoresFiltrados.length === 0) {
+    <div class="mensaje-vacio">No se encontraron autores.</div>
+  } @else {
+
+    <div class="tabla-contenedor">
+      <table class="tabla-catalogo">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Apellido paterno</th>
+            <th>Apellido materno</th>
+            <th>Nombres</th>
+            <th>Género</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (autor of autoresPaginados; track autor.coda) {
+            <tr>
+              <td>{{ autor.coda }}</td>
+              <td>{{ autor.ap || '—' }}</td>
+              <td>{{ autor.am || '—' }}</td>
+              <td>{{ autor.nombre }}</td>
+              <td>{{ etiquetaGenero(autor.genero) }}</td>
+
+              <td>
+                <span
+                  class="estado-icono"
+                  [class.estado-activo]="autor.estado === 1"
+                  [class.estado-baja]="autor.estado !== 1">
+
+                  <app-icon
+                    [name]="autor.estado === 1 ? 'check-circle' : 'x-circle'"
+                    [size]="18" />
+
+                  {{ obtenerEstado(autor.estado) }}
+                </span>
+              </td>
+
+              <td class="celda-acciones">
+                <!-- B-9 [8] Ver o imprimir -->
+                <button
+                  type="button"
+                  class="btn-icono accion-ver"
+                  title="Ver o imprimir datos"
+                  (click)="verDetalle(autor)">
+                  <app-icon name="eye" [size]="18" />
+                </button>
+
+                <!-- B-9 [5] Modificar -->
+                <button
+                  type="button"
+                  class="btn-icono accion-editar"
+                  title="Modificar autor"
+                  (click)="editarAutor(autor)">
+                  <app-icon name="edit" [size]="18" />
+                </button>
+
+                <!-- B-9 [6] Eliminar / [7] Habilitar -->
+                @if (autor.estado === 1) {
+                  <button
+                    type="button"
+                    class="btn-icono accion-eliminar"
+                    title="Eliminar autor"
+                    (click)="solicitarBaja(autor)">
+                    <app-icon name="delete" [size]="18" />
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-icono accion-habilitar"
+                    title="Habilitar autor"
+                    (click)="solicitarAlta(autor)">
+                    <app-icon name="restore" [size]="18" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- B-9 [3] paginador de 15 elementos -->
+    <div class="paginacion">
+      <div class="informacion-paginacion">
+        Mostrando {{ primerRegistro }} a {{ ultimoRegistro }}
+        de {{ autoresFiltrados.length }} autores
+      </div>
+
+      <div class="controles-paginacion">
+        <button
+          class="btn-pagina"
+          [disabled]="paginaActual === 1"
+          (click)="cambiarPagina(paginaActual - 1)">
+          Anterior
+        </button>
+
+        <span class="numero-pagina">
+          Página {{ paginaActual }} de {{ totalPaginas }}
+        </span>
+
+        <button
+          class="btn-pagina"
+          [disabled]="paginaActual === totalPaginas"
+          (click)="cambiarPagina(paginaActual + 1)">
+          Siguiente
+        </button>
+      </div>
+    </div>
+
+  }
+
+</div>
+
+<!-- Mensajes -->
+@if (mostrarMensaje) {
+  <div class="fondo-modal-mensaje">
+    <div class="modal-mensaje">
+      <h3>{{ tituloMensaje }}</h3>
+      <p>{{ textoMensaje }}</p>
+
+      <div class="botones-mensaje">
+        <button type="button" class="btn-mensaje" (click)="cerrarMensajeModal()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- B-5 Confirmacion -->
+@if (mostrarConfirmacion) {
+  <div class="fondo-modal-confirmacion">
+    <div class="modal-confirmacion">
+      <div class="titulo-confirmacion">{{ tituloConfirmacion }}</div>
+      <div class="cuerpo-confirmacion">{{ textoConfirmacion }}</div>
+
+      <div class="botones-confirmacion">
+        <button type="button" class="btn-cancelar" (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+        <button type="button" class="btn-aceptar" (click)="confirmar()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- B-9.1 / B-9.2 Formulario -->
+@if (mostrarFormulario) {
+  <div class="fondo-modal-formulario">
+    <div class="modal-formulario">
+
+      <div class="encabezado-formulario">
+        <h2>{{ modoEdicion ? 'Modificar autor' : 'Adicionar nuevo autor' }}</h2>
+        <p>
+          {{
+            modoEdicion
+              ? 'Modifique los datos del autor y confirme la operación.'
+              : 'Complete los datos del nuevo autor.'
+          }}
+        </p>
+      </div>
+
+      <form #formAutor="ngForm" (ngSubmit)="solicitarGuardar()">
+        <div class="campos-formulario">
+
+          <div class="campo-formulario">
+            <label for="nombreAutor">Nombre *</label>
+            <input
+              id="nombreAutor"
+              type="text"
+              name="nombreAutor"
+              [(ngModel)]="formulario.nombre"
+              required
+              maxlength="60"
+              placeholder="Nombre del autor">
+          </div>
+
+          <div class="campo-formulario">
+            <label for="apAutor">Apellido paterno</label>
+            <input
+              id="apAutor"
+              type="text"
+              name="apAutor"
+              [(ngModel)]="formulario.ap"
+              maxlength="40"
+              placeholder="Apellido paterno">
+          </div>
+
+          <div class="campo-formulario">
+            <label for="amAutor">Apellido materno</label>
+            <input
+              id="amAutor"
+              type="text"
+              name="amAutor"
+              [(ngModel)]="formulario.am"
+              maxlength="40"
+              placeholder="Apellido materno">
+          </div>
+
+          <div class="campo-formulario">
+            <label for="generoAutor">Género</label>
+            <select
+              id="generoAutor"
+              name="generoAutor"
+              [(ngModel)]="formulario.genero">
+              <option value="">Sin especificar</option>
+              <option value="M">Masculino</option>
+              <option value="F">Femenino</option>
+            </select>
+          </div>
+
+          @if (modoEdicion) {
+            <div class="campo-formulario">
+              <label for="estadoAutorForm">Estado</label>
+              <select
+                id="estadoAutorForm"
+                name="estadoAutorForm"
+                [(ngModel)]="formulario.estado">
+                <option [ngValue]="1">Activo</option>
+                <option [ngValue]="0">Baja</option>
+              </select>
+            </div>
+          }
+
+        </div>
+
+        <p class="nota-formulario">* El nombre del autor es obligatorio.</p>
+
+        <div class="botones-formulario">
+          <button
+            type="button"
+            class="btn-cancelar-formulario"
+            (click)="cerrarFormulario()"
+            [disabled]="guardando">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="btn-guardar-formulario"
+            [disabled]="formAutor.invalid || guardando">
+            {{ guardando ? 'Guardando...' : (modoEdicion ? 'Modificar' : 'Guardar') }}
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+}
+
+<!-- B-9 [8] Detalle e impresion -->
+@if (mostrarDetalle && autorDetalle) {
+  <div class="fondo-modal-detalle">
+    <div class="modal-detalle">
+
+      <div class="encabezado-detalle">
+        <h2>Datos completos del autor</h2>
+
+        <div class="botones-detalle">
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cerrarDetalle()">
+            Cerrar
+          </button>
+
+          <button
+            type="button"
+            class="btn-imprimir"
+            (click)="imprimirDetalle()">
+            <app-icon name="print" [size]="17" />
+            Imprimir
+          </button>
+        </div>
+      </div>
+
+      <div class="area-impresion">
+        <div class="titulo-impresion">
+          <h3>Biblioteca - Ficha del autor</h3>
+          <p>Reporte generado por el sistema</p>
+        </div>
+
+        <table class="tabla-ficha">
+          <tbody>
+            <tr>
+              <th>Código</th>
+              <td>{{ autorDetalle.coda }}</td>
+            </tr>
+            <tr>
+              <th>Nombres</th>
+              <td>{{ autorDetalle.nombre }}</td>
+            </tr>
+            <tr>
+              <th>Apellido paterno</th>
+              <td>{{ autorDetalle.ap || '—' }}</td>
+            </tr>
+            <tr>
+              <th>Apellido materno</th>
+              <td>{{ autorDetalle.am || '—' }}</td>
+            </tr>
+            <tr>
+              <th>Género</th>
+              <td>{{ etiquetaGenero(autorDetalle.genero) }}</td>
+            </tr>
+            <tr>
+              <th>Estado</th>
+              <td>{{ obtenerEstado(autorDetalle.estado) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+}

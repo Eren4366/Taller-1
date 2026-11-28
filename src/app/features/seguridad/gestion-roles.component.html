@@ -1,0 +1,176 @@
+<div class="pagina-catalogo">
+
+  <div class="encabezado-pagina">
+    <h2>Gestion de Roles</h2>
+    <p>Roles que agrupan los menus y procesos del sistema.</p>
+  </div>
+
+  <div class="filtros-catalogo">
+    <div class="campo-filtro">
+      <label for="filtroRol">Nombre del rol</label>
+      <div class="grupo-busqueda">
+        <input id="filtroRol" type="text" [(ngModel)]="filtro"
+          (keyup.enter)="aplicarFiltro()"
+          placeholder="Escriba y presione Enter">
+        <button type="button" class="btn-buscar" title="Buscar"
+          (click)="aplicarFiltro()">
+          <app-icon name="search" [size]="17" />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="btn-nuevo" (click)="abrirFormulario()">
+    <app-icon name="plus" [size]="18" />
+    Nuevo rol
+  </button>
+
+  <button type="button" class="btn-cancelar"
+    (click)="filtro = ''; aplicarFiltro()">
+    Limpiar filtros
+  </button>
+
+  @if (cargando) {
+    <div class="mensaje-carga">Cargando roles...</div>
+  } @else if (rolesFiltrados.length === 0) {
+    <div class="mensaje-vacio">No se encontraron roles.</div>
+  } @else {
+
+    <div class="tabla-contenedor">
+      <table class="tabla-catalogo">
+        <thead>
+          <tr>
+            <th>Codigo</th>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (rol of rolesPaginados; track rol.codr) {
+            <tr>
+              <td>{{ rol.codr }}</td>
+              <td>{{ rol.nombre }}</td>
+              <td>
+                <span class="estado-icono"
+                  [class.estado-activo]="rol.estado === 1"
+                  [class.estado-baja]="rol.estado !== 1">
+                  <app-icon
+                    [name]="rol.estado === 1 ? 'check-circle' : 'x-circle'"
+                    [size]="18" />
+                  {{ estadoTexto(rol.estado) }}
+                </span>
+              </td>
+              <td class="celda-acciones">
+                <button type="button" class="btn-icono accion-editar"
+                  title="Modificar rol" (click)="editarRol(rol)">
+                  <app-icon name="edit" [size]="18" />
+                </button>
+                @if (rol.estado === 1) {
+                  <button type="button" class="btn-icono accion-eliminar"
+                    title="Eliminar rol" (click)="solicitarBaja(rol)">
+                    <app-icon name="delete" [size]="18" />
+                  </button>
+                } @else {
+                  <button type="button" class="btn-icono accion-habilitar"
+                    title="Habilitar rol" (click)="solicitarAlta(rol)">
+                    <app-icon name="restore" [size]="18" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginacion">
+      <div class="informacion-paginacion">
+        Mostrando {{ primerRegistro }} a {{ ultimoRegistro }}
+        de {{ rolesFiltrados.length }} roles
+      </div>
+      <div class="controles-paginacion">
+        <button class="btn-pagina" [disabled]="paginaActual === 1"
+          (click)="cambiarPagina(paginaActual - 1)">
+          Anterior
+        </button>
+        <span class="numero-pagina">
+          Pagina {{ paginaActual }} de {{ totalPaginas }}
+        </span>
+        <button class="btn-pagina"
+          [disabled]="paginaActual === totalPaginas"
+          (click)="cambiarPagina(paginaActual + 1)">
+          Siguiente
+        </button>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Formulario de rol -->
+@if (mostrarFormulario) {
+  <div class="fondo-modal-formulario">
+    <div class="modal-formulario">
+      <div class="encabezado-formulario">
+        <h2>{{ modoEdicion ? 'Modificar rol' : 'Adicionar rol' }}</h2>
+        <p>Complete el nombre del rol y confirme la operacion.</p>
+      </div>
+
+      <form #formRol="ngForm" (ngSubmit)="solicitarGuardar()">
+        <div class="campos-formulario">
+          <div class="campo-formulario">
+            <label for="nombreRol">Nombre *</label>
+            <input id="nombreRol" name="nombreRol" type="text"
+              maxlength="40" [(ngModel)]="nombreFormulario" required>
+          </div>
+        </div>
+
+        <div class="botones-formulario">
+          <button type="button" class="btn-cancelar-formulario"
+            [disabled]="guardando" (click)="cerrarFormulario()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-guardar-formulario"
+            [disabled]="formRol.invalid || guardando">
+            {{ guardando ? 'Guardando...' : (modoEdicion ? 'Modificar' : 'Guardar') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Mensajes -->
+@if (mostrarMensaje) {
+  <div class="fondo-modal-mensaje">
+    <div class="modal-mensaje">
+      <h3>{{ tituloMensaje }}</h3>
+      <p>{{ textoMensaje }}</p>
+      <div class="botones-mensaje">
+        <button type="button" class="btn-mensaje"
+          (click)="cerrarMensajeModal()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- B-5 Confirmacion -->
+@if (mostrarConfirmacion) {
+  <div class="fondo-modal-confirmacion">
+    <div class="modal-confirmacion">
+      <div class="titulo-confirmacion">{{ tituloConfirmacion }}</div>
+      <div class="cuerpo-confirmacion">{{ textoConfirmacion }}</div>
+      <div class="botones-confirmacion">
+        <button type="button" class="btn-cancelar"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+        <button type="button" class="btn-aceptar" (click)="confirmar()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,720 @@
+
+<div class="pagina-personas">
+
+  <div class="encabezado-pagina">
+    <h2>Gestión de Personas</h2>
+    <p>Administración de las personas registradas en el sistema.</p>
+  </div>
+
+  <div class="filtros-personas">
+
+    <div class="campo-filtro campo-busqueda">
+      <label for="buscarPersona">
+        Buscar por Nombre + Apellido paterno + Apellido materno
+      </label>
+
+      <div class="grupo-busqueda">
+        <input
+          id="buscarPersona"
+          type="text"
+          [(ngModel)]="busqueda"
+          (keyup.enter)="aplicarBusqueda()"
+          placeholder="Escriba y presione Enter">
+
+        <button
+          type="button"
+          class="btn-buscar"
+          title="Buscar"
+          (click)="aplicarBusqueda()">
+          <app-icon name="search" [size]="17" />
+        </button>
+
+        @if (busqueda !== '' || busquedaAplicada !== '') {
+          <button
+            type="button"
+            class="btn-limpiar-busqueda"
+            title="Limpiar búsqueda"
+            (click)="limpiarBusqueda()">
+            <app-icon name="x-circle" [size]="17" />
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="campo-filtro">
+      <label for="tipoPersonal">Tipo de personal</label>
+      <select
+        id="tipoPersonal"
+        [(ngModel)]="tipoSeleccionado"
+        (ngModelChange)="reiniciarPaginacion()">
+
+        <option value="Todos">Todos</option>
+        <option value="A">Administrativos</option>
+        <option value="P">Público</option>
+      </select>
+    </div>
+
+    <div class="campo-filtro">
+      <label for="estadoPersona">Estado</label>
+      <select
+        id="estadoPersona"
+        [(ngModel)]="estadoSeleccionado"
+        (ngModelChange)="reiniciarPaginacion()">
+
+        <option value="Todos">Todos</option>
+        <option value="Activos">Activos</option>
+        <option value="Bajas">Bajas</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- B-4 [13] Adicionar nuevo personal -->
+  <button
+    type="button"
+    class="btn-nueva-persona"
+    (click)="abrirFormulario()">
+    <app-icon name="user-plus" [size]="18" />
+    Nueva persona
+  </button>
+
+  <!-- Tabla de personas -->
+  @if (cargando) {
+    <div class="mensaje-carga">
+      Cargando personas...
+    </div>
+  } @else if (personasFiltradas.length === 0) {
+    <div class="mensaje-vacio">
+      No se encontraron personas.
+    </div>
+  } @else {
+
+    <div class="tabla-contenedor">
+      <table class="tabla-personas">
+
+        <thead>
+          <tr>
+            <th>Foto</th>
+            <th>Código</th>
+            <th>Apellido paterno</th>
+            <th>Apellido materno</th>
+            <th>Nombres</th>
+            <th>Tipo de personal</th>
+            <th>Género</th>
+            <th>Estado</th>
+            <th>Acceso</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (persona of personasPaginadas; track persona.codper) {
+            <tr>
+              <td>
+                <img
+                  class="foto-persona"
+                  [src]="obtenerFoto(persona.foto)"
+                  (error)="manejarErrorImagen($event)"
+                  alt="Foto de la persona">
+              </td>
+
+              <td>{{ persona.codper }}</td>
+              <td>{{ persona.ap }}</td>
+              <td>{{ persona.am }}</td>
+              <td>{{ persona.nombre }}</td>
+              <td>{{ etiquetaTipo(persona.tipoper) }}</td>
+              <td>{{ etiquetaGenero(persona.genero) }}</td>
+
+              <!-- [4] Estado con icono -->
+              <td>
+                <span
+                  class="estado-icono"
+                  [class.estado-activo]="persona.estado === 1"
+                  [class.estado-baja]="persona.estado !== 1"
+                  [title]="obtenerEstado(persona.estado)">
+
+                  <app-icon
+                    [name]="persona.estado === 1 ? 'check-circle' : 'x-circle'"
+                    [size]="18" />
+
+                  <span class="texto-estado">
+                    {{ obtenerEstado(persona.estado) }}
+                  </span>
+                </span>
+              </td>
+
+              <!-- [12] Personas con y sin clave de acceso -->
+              <td>
+                <button
+                  type="button"
+                  class="btn-icono btn-acceso"
+                  [class.con-acceso]="persona.tieneUsuario"
+                  [title]="
+                    persona.tieneUsuario
+                      ? 'Modificar datos de acceso'
+                      : 'Asignar datos de acceso'
+                  "
+                  (click)="abrirAcceso(persona)">
+
+                  <app-icon
+                    [name]="persona.tieneUsuario ? 'key' : 'key-off'"
+                    [size]="18" />
+                </button>
+              </td>
+
+              <!-- [5] modificar, [7] eliminar, [8] ver, [11] habilitar -->
+              <td class="celda-acciones">
+
+                <button
+                  type="button"
+                  class="btn-icono accion-ver"
+                  title="Ver o imprimir datos"
+                  (click)="verDetalle(persona)">
+                  <app-icon name="eye" [size]="18" />
+                </button>
+
+                <button
+                  type="button"
+                  class="btn-icono accion-editar"
+                  title="Modificar datos"
+                  (click)="editarPersona(persona)">
+                  <app-icon name="edit" [size]="18" />
+                </button>
+
+                @if (persona.estado === 1) {
+                  <button
+                    type="button"
+                    class="btn-icono accion-eliminar"
+                    title="Eliminar persona"
+                    (click)="solicitarBaja(persona)">
+                    <app-icon name="delete" [size]="18" />
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-icono accion-habilitar"
+                    title="Habilitar persona"
+                    (click)="solicitarAlta(persona)">
+                    <app-icon name="restore" [size]="18" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+
+      </table>
+    </div>
+
+    <!-- B-4 [9] Paginador -->
+    <div class="paginacion">
+
+      <div class="informacion-paginacion">
+        Mostrando {{ primerRegistro }} a {{ ultimoRegistro }}
+        de {{ personasFiltradas.length }} personas
+      </div>
+
+      <div class="controles-paginacion">
+
+        <button
+          class="btn-pagina"
+          [disabled]="paginaActual === 1"
+          (click)="cambiarPagina(paginaActual - 1)">
+          Anterior
+        </button>
+
+        <span class="numero-pagina">
+          Página {{ paginaActual }} de {{ totalPaginas }}
+        </span>
+
+        <button
+          class="btn-pagina"
+          [disabled]="paginaActual === totalPaginas"
+          (click)="cambiarPagina(paginaActual + 1)">
+          Siguiente
+        </button>
+
+      </div>
+    </div>
+
+  }
+
+</div>
+
+<!-- Ventana de mensajes -->
+@if (mostrarMensaje) {
+  <div class="fondo-modal-mensaje">
+    <div class="modal-mensaje">
+      <h3>{{ tituloMensaje }}</h3>
+      <p>{{ textoMensaje }}</p>
+
+      <button
+        type="button"
+        class="btn-mensaje"
+        (click)="cerrarMensajeModal()">
+        Aceptar
+      </button>
+    </div>
+  </div>
+}
+
+<!-- B-5 Ventana de diálogo de confirmación -->
+@if (mostrarConfirmacion) {
+  <div class="fondo-modal-confirmacion">
+    <div class="modal-confirmacion">
+
+      <div class="titulo-confirmacion">
+        {{ tituloConfirmacion }}
+      </div>
+
+      <div class="cuerpo-confirmacion">
+        {{ textoConfirmacion }}
+      </div>
+
+      <div class="botones-confirmacion">
+        <button
+          type="button"
+          class="btn-aceptar-confirmacion"
+          (click)="confirmar()">
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar-confirmacion"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- B-4.1 / B-4.2 Formulario para registrar o editar -->
+@if (mostrarFormulario) {
+  <div class="fondo-modal-formulario">
+
+    <div class="modal-formulario">
+
+      <div class="encabezado-formulario">
+        <h2>
+          {{ modoEdicion ? 'Modificar datos de la persona' : 'Adicionar nuevo usuario' }}
+        </h2>
+
+        <p>
+          {{
+            modoEdicion
+              ? 'Modifica los datos de la persona y confirma la operación.'
+              : 'Completa los datos de la nueva persona.'
+          }}
+        </p>
+      </div>
+
+      <form
+        #formPersona="ngForm"
+        (ngSubmit)="solicitarGuardar()">
+
+        <!-- Foto de la persona -->
+        <div class="seccion-foto">
+          <img
+            class="foto-formulario"
+            [src]="fotoPrevia"
+            (error)="manejarErrorImagen($event)"
+            alt="Foto de la persona">
+
+          <div class="datos-foto">
+            <span class="titulo-foto">Foto de la persona</span>
+            <span class="ayuda-foto">
+              Si no se selecciona una imagen se utilizará la foto por defecto.
+            </span>
+
+            <input
+              type="file"
+              #inputFoto
+              accept="image/*"
+              hidden
+              (change)="seleccionarFotoFormulario($event)">
+
+            <div class="botones-foto">
+              <button
+                type="button"
+                class="btn-seleccionar-foto"
+                (click)="inputFoto.click()">
+                <app-icon name="camera" [size]="16" />
+                Seleccionar imagen
+              </button>
+
+              @if (fotoSeleccionada) {
+                <button
+                  type="button"
+                  class="btn-quitar-foto"
+                  (click)="quitarFotoFormulario()">
+                  Quitar
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="campos-formulario">
+
+          <div class="campo-formulario">
+            <label for="nombre">Nombre *</label>
+            <input
+              id="nombre"
+              type="text"
+              name="nombre"
+              [(ngModel)]="nuevaPersona.nombre"
+              required
+              maxlength="60"
+              placeholder="Nombre de la persona">
+          </div>
+
+          <div class="campo-formulario">
+            <label for="ap">Apellido paterno *</label>
+            <input
+              id="ap"
+              type="text"
+              name="ap"
+              [(ngModel)]="nuevaPersona.ap"
+              required
+              maxlength="40"
+              placeholder="Apellido paterno">
+          </div>
+
+          <div class="campo-formulario">
+            <label for="am">Apellido materno</label>
+            <input
+              id="am"
+              type="text"
+              name="am"
+              [(ngModel)]="nuevaPersona.am"
+              maxlength="40"
+              placeholder="Apellido materno">
+          </div>
+
+          <div class="campo-formulario">
+            <label for="ci">Cédula de identidad *</label>
+            <input
+              id="ci"
+              type="number"
+              name="ci"
+              [(ngModel)]="nuevaPersona.ci"
+              min="1"
+              required
+              placeholder="Número de CI">
+          </div>
+
+          <div class="campo-formulario">
+            <label for="genero">Género *</label>
+            <select
+              id="genero"
+              name="genero"
+              [(ngModel)]="nuevaPersona.genero"
+              required>
+
+              <option value="">Seleccionar</option>
+              <option value="M">Masculino</option>
+              <option value="F">Femenino</option>
+            </select>
+          </div>
+
+          <div class="campo-formulario">
+            <label for="tipoper">Tipo de personal *</label>
+            <select
+              id="tipoper"
+              name="tipoper"
+              [(ngModel)]="nuevaPersona.tipoper"
+              required>
+
+              <option value="A">Administrativo</option>
+              <option value="P">Público</option>
+            </select>
+          </div>
+
+          <div class="campo-formulario">
+            <label for="estado">Estado *</label>
+            <select
+              id="estado"
+              name="estado"
+              [(ngModel)]="nuevaPersona.estado"
+              required>
+
+              <option [ngValue]="1">Activo</option>
+              <option [ngValue]="0">Baja</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Lista de teléfonos -->
+        <div class="seccion-telefonos">
+          <label>Teléfonos *</label>
+
+          @for (
+            telefono of nuevaPersona.telefonos;
+            track $index;
+            let i = $index
+          ) {
+            <div class="fila-telefono">
+
+              <input
+                type="text"
+                [name]="'telefono' + i"
+                [(ngModel)]="nuevaPersona.telefonos[i]"
+                maxlength="20"
+                placeholder="Número de teléfono">
+
+              <button
+                type="button"
+                class="btn-quitar-telefono"
+                (click)="quitarTelefono(i)">
+                Quitar
+              </button>
+
+            </div>
+          }
+
+          <button
+            type="button"
+            class="btn-agregar-telefono"
+            (click)="agregarTelefono()">
+            + Añadir teléfono
+          </button>
+        </div>
+
+        <p class="nota-formulario">
+          * Los campos marcados son obligatorios. Debes registrar
+          una cédula válida y al menos un teléfono.
+        </p>
+
+        <div class="botones-formulario">
+
+          <button
+            type="button"
+            class="btn-cancelar-formulario"
+            (click)="cerrarFormulario()"
+            [disabled]="guardando">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="btn-guardar-formulario"
+            [disabled]="formPersona.invalid || guardando">
+
+            {{
+              guardando
+                ? 'Guardando...'
+                : (modoEdicion ? 'Modificar' : 'Guardar')
+            }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+}
+
+<!-- B-4.5 / B-4.6 Datos de acceso -->
+@if (mostrarAcceso && personaAcceso) {
+  <div class="fondo-modal-acceso">
+    <div class="modal-acceso">
+
+      <div class="encabezado-acceso">
+        {{
+          modoAcceso === 'crear'
+            ? 'Asignar datos de acceso'
+            : 'Modificar datos de acceso'
+        }}
+      </div>
+
+      <form (ngSubmit)="solicitarGuardarAcceso()">
+
+        <div class="datos-persona-acceso">
+          <span class="etiqueta-datos-persona">Datos de la persona</span>
+          <span class="nombre-persona-acceso">
+            {{ nombreCompleto(personaAcceso) }}
+          </span>
+          <span class="codigo-persona-acceso">
+            Código: {{ personaAcceso.codper }}
+          </span>
+        </div>
+
+        <div class="campo-acceso">
+          <label for="loginAcceso">Nombre de usuario *</label>
+          <input
+            id="loginAcceso"
+            type="text"
+            [(ngModel)]="loginAcceso"
+            name="loginAcceso"
+            maxlength="15"
+            [disabled]="modoAcceso === 'editar'"
+            placeholder="Usuario de acceso">
+
+          @if (modoAcceso === 'editar') {
+            <small>El nombre de usuario no se puede modificar.</small>
+          }
+        </div>
+
+        <div class="campo-acceso">
+          <label for="passwordAcceso">
+            {{ modoAcceso === 'crear' ? 'Contraseña *' : 'Nueva contraseña *' }}
+          </label>
+          <input
+            id="passwordAcceso"
+            type="password"
+            [(ngModel)]="passwordAcceso"
+            name="passwordAcceso"
+            placeholder="Contraseña">
+        </div>
+
+        <div class="campo-acceso">
+          <label for="confirmarPasswordAcceso">Confirmar contraseña *</label>
+          <input
+            id="confirmarPasswordAcceso"
+            type="password"
+            [(ngModel)]="confirmarPasswordAcceso"
+            name="confirmarPasswordAcceso"
+            placeholder="Repita la contraseña">
+        </div>
+
+        <div class="botones-acceso">
+          <button
+            type="button"
+            class="btn-cancelar-acceso"
+            (click)="cerrarAcceso()"
+            [disabled]="guardandoAcceso">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="btn-guardar-acceso"
+            [disabled]="guardandoAcceso">
+            {{
+              guardandoAcceso
+                ? 'Guardando...'
+                : (modoAcceso === 'crear' ? 'Guardar' : 'Modificar')
+            }}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+}
+
+<!-- B-4 [8] Ver e imprimir datos completos -->
+@if (mostrarDetalle) {
+  <div class="fondo-modal-detalle">
+    <div class="modal-detalle">
+
+      <div class="encabezado-detalle">
+        <h2>Datos completos de la persona</h2>
+
+        <div class="botones-detalle">
+          <button
+            type="button"
+            class="btn-imprimir"
+            (click)="imprimirDetalle()"
+            [disabled]="detalle == null">
+            <app-icon name="print" [size]="17" />
+            Imprimir
+          </button>
+
+          <button
+            type="button"
+            class="btn-cerrar-detalle"
+            (click)="cerrarDetalle()">
+            Cerrar
+          </button>
+        </div>
+      </div>
+
+      <div class="area-impresion">
+
+        @if (cargandoDetalle) {
+          <p class="mensaje-carga">Cargando datos...</p>
+        } @else if (detalle) {
+
+          <div class="titulo-impresion">
+            <h3>Biblioteca - Ficha de la persona</h3>
+            <p>Reporte generado por el sistema</p>
+          </div>
+
+          <div class="ficha-persona">
+
+            <div class="ficha-foto">
+              <img
+                [src]="obtenerFoto(detalle.foto)"
+                (error)="manejarErrorImagen($event)"
+                alt="Foto de la persona">
+            </div>
+
+            <table class="tabla-ficha">
+              <tbody>
+                <tr>
+                  <th>Código</th>
+                  <td>{{ detalle.codper }}</td>
+                </tr>
+                <tr>
+                  <th>Cédula de identidad</th>
+                  <td>{{ detalle.ci ?? 'Sin registro' }}</td>
+                </tr>
+                <tr>
+                  <th>Nombres</th>
+                  <td>{{ detalle.nombre }}</td>
+                </tr>
+                <tr>
+                  <th>Apellido paterno</th>
+                  <td>{{ detalle.ap || '—' }}</td>
+                </tr>
+                <tr>
+                  <th>Apellido materno</th>
+                  <td>{{ detalle.am || '—' }}</td>
+                </tr>
+                <tr>
+                  <th>Género</th>
+                  <td>{{ etiquetaGenero(detalle.genero) }}</td>
+                </tr>
+                <tr>
+                  <th>Tipo de personal</th>
+                  <td>{{ etiquetaTipo(detalle.tipoper) }}</td>
+                </tr>
+                <tr>
+                  <th>Estado</th>
+                  <td>{{ obtenerEstado(detalle.estado) }}</td>
+                </tr>
+                <tr>
+                  <th>Teléfonos</th>
+                  <td>
+                    @if (detalle.telefonos.length) {
+                      {{ detalle.telefonos.join(', ') }}
+                    } @else {
+                      Sin teléfonos registrados
+                    }
+                  </td>
+                </tr>
+                <tr>
+                  <th>Datos de acceso</th>
+                  <td>
+                    {{ detalle.login ?? 'Sin clave de acceso' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+          </div>
+        }
+
+      </div>
+
+    </div>
+  </div>
+}

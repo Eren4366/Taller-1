@@ -1,0 +1,156 @@
+<div class="pagina-catalogo">
+
+  <div class="encabezado-pagina">
+    <h2>Busqueda de Ejemplares Digitales</h2>
+    <p>Consulte y abra los documentos digitales disponibles.</p>
+  </div>
+
+  <div class="filtros-catalogo">
+    <div class="campo-filtro">
+      <label for="busquedaTitulo">Titulo o autor</label>
+      <div class="grupo-busqueda">
+        <input id="busquedaTitulo" type="text" [(ngModel)]="tituloFiltro"
+          (keyup.enter)="buscar()" placeholder="Escriba y presione Enter">
+        <button type="button" class="btn-buscar" title="Buscar"
+          (click)="buscar()">
+          <app-icon name="search" [size]="17" />
+        </button>
+      </div>
+    </div>
+
+    <div class="campo-filtro">
+      <label for="busquedaArea">Area</label>
+      <select id="busquedaArea" [(ngModel)]="areaFiltro"
+        (ngModelChange)="buscar()">
+        <option [ngValue]="null">Todas</option>
+        @for (area of areas; track area.coda) {
+          <option [ngValue]="area.coda">{{ area.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="campo-filtro">
+      <label for="busquedaEditorial">Editorial</label>
+      <select id="busquedaEditorial" [(ngModel)]="editorialFiltro"
+        (ngModelChange)="buscar()">
+        <option [ngValue]="null">Todas</option>
+        @for (editorial of editoriales; track editorial.code) {
+          <option [ngValue]="editorial.code">{{ editorial.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="campo-filtro">
+      <label for="busquedaTipo">Tipo digital</label>
+      <select id="busquedaTipo" [(ngModel)]="tipoFiltro"
+        (ngModelChange)="buscar()">
+        <option [ngValue]="null">Todos</option>
+        @for (tipo of tipos; track tipo.codtipo) {
+          <option [ngValue]="tipo.codtipo">{{ tipo.nombre }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <button type="button" class="btn-cancelar" (click)="limpiarFiltros()">
+    Limpiar filtros
+  </button>
+
+  @if (buscando) {
+    <div class="mensaje-carga">Buscando ejemplares digitales...</div>
+  } @else if (resultados.length === 0) {
+    <div class="mensaje-vacio">
+      @if (busquedaRealizada) {
+        No se encontraron ejemplares digitales con esos criterios.
+      } @else {
+        Realice una busqueda para ver los ejemplares digitales.
+      }
+    </div>
+  } @else {
+    @for (resultado of resultados; track resultado.codt) {
+      <div class="resultado">
+        <h3>{{ resultado.titulo }}</h3>
+        <div class="meta">
+          <span>Autores: {{ resultado.autores || 'Sin autor' }}</span>
+          <span>Area: {{ resultado.area }}</span>
+          <span>Editorial: {{ resultado.editorial }}</span>
+        </div>
+        @if (resultado.resumen) {
+          <p>{{ resultado.resumen }}</p>
+        }
+        <div class="documentos">
+          @for (documento of resultado.documentos; track documento.codtipo) {
+            <button type="button" class="btn-nuevo"
+              (click)="abrirDocumento(resultado)">
+              <app-icon name="books" [size]="17" />
+              Abrir {{ documento.nombre }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<!-- Visor del documento digital -->
+@if (seleccionado != null) {
+  <div class="fondo-modal-detalle">
+    <div class="modal-detalle visor-modal">
+      <div class="encabezado-detalle">
+        <h2>{{ seleccionado.titulo }}</h2>
+      </div>
+
+      @if (seleccionado.documentos.length > 1) {
+        <div class="selector-documento">
+          @for (documento of seleccionado.documentos; track documento.codtipo) {
+            <button type="button" class="btn-pagina"
+              [disabled]="documentoSeleccionado(documento)"
+              (click)="cambiarDocumento(documento)">
+              {{ documento.nombre }}
+            </button>
+          }
+        </div>
+      }
+
+      <div class="area-impresion">
+        @if (urlVisor != null) {
+          <iframe class="visor" [src]="urlVisor"
+            title="Documento digital"></iframe>
+        } @else {
+          <div class="mensaje-vacio">
+            Este ejemplar no tiene un documento digital asociado.
+          </div>
+        }
+      </div>
+
+      <div class="botones-detalle">
+        @if (urlDescarga !== '') {
+          <a class="btn-imprimir" [href]="urlDescarga"
+            target="_blank" rel="noopener">
+            Abrir en nueva pestana
+          </a>
+        }
+        <button type="button" class="btn-cerrar-detalle"
+          (click)="cerrarDocumento()">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Mensajes -->
+@if (mostrarMensaje) {
+  <div class="fondo-modal-mensaje">
+    <div class="modal-mensaje">
+      <h3>{{ tituloMensaje }}</h3>
+      <p>{{ textoMensaje }}</p>
+      <div class="botones-mensaje">
+        <button type="button" class="btn-mensaje"
+          (click)="cerrarMensajeModal()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
