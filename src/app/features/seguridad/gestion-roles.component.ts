@@ -166,15 +166,13 @@ export class GestionRolesComponent implements OnInit {
       : this.seguridadService.crearRol(nombre);
 
     peticion.subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.mostrarFormulario = false;
         this.cargarRoles();
         this.mostrarMensajeModal(
-          'Operacion exitosa',
-          this.modoEdicion
-            ? 'El rol se modifico correctamente.'
-            : 'El rol se registro correctamente.'
+          respuesta.titulo,
+          respuesta.mensaje
         );
       },
       error: (error) => {
@@ -196,11 +194,11 @@ export class GestionRolesComponent implements OnInit {
       'Eliminar rol',
       `Desea dar de baja el rol "${rol.nombre}"?`,
       () => this.seguridadService.darDeBajaRol(rol.codr).subscribe({
-        next: () => {
+        next: (respuesta) => {
           this.cargarRoles();
           this.mostrarMensajeModal(
-            'Rol dado de baja',
-            'El rol fue dado de baja correctamente.'
+            respuesta.titulo,
+            respuesta.mensaje
           );
         },
         error: (error) => this.mostrarMensajeModal(
@@ -216,11 +214,11 @@ export class GestionRolesComponent implements OnInit {
       'Habilitar rol',
       `Desea habilitar nuevamente el rol "${rol.nombre}"?`,
       () => this.seguridadService.habilitarRol(rol.codr).subscribe({
-        next: () => {
+        next: (respuesta) => {
           this.cargarRoles();
           this.mostrarMensajeModal(
-            'Rol habilitado',
-            'El rol fue habilitado correctamente.'
+            respuesta.titulo,
+            respuesta.mensaje
           );
         },
         error: (error) => this.mostrarMensajeModal(

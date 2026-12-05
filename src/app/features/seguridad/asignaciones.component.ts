@@ -14,6 +14,7 @@ import {
   SeguridadService,
   Usuario
 } from '../../core/services/seguridad.service';
+import { RespuestaApi } from '../../core/models/respuesta-api';
 import { IconComponent } from '../../shared/icon/icon.component';
 
 interface Objetivo {
@@ -515,7 +516,7 @@ export class AsignacionesComponent implements OnInit {
 
     this.guardando = true;
 
-    const peticion: Observable<unknown> = this.modo === 'menus'
+    const peticion: Observable<RespuestaApi<unknown>> = this.modo === 'menus'
       ? this.seguridadService.asignarMenu(
         Number(this.seleccionado),
         item.id
@@ -531,7 +532,10 @@ export class AsignacionesComponent implements OnInit {
         );
 
     peticion.subscribe({
-      next: () => this.recargarAsignaciones(),
+      next: (respuesta) => {
+        this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
+        this.recargarAsignaciones();
+      },
       error: (error) => {
         this.guardando = false;
         this.mostrarMensajeModal(
@@ -549,7 +553,7 @@ export class AsignacionesComponent implements OnInit {
 
     this.guardando = true;
 
-    const peticion: Observable<unknown> = this.modo === 'menus'
+    const peticion: Observable<RespuestaApi<unknown>> = this.modo === 'menus'
       ? this.seguridadService.quitarMenu(
         Number(this.seleccionado),
         item.id
@@ -565,7 +569,10 @@ export class AsignacionesComponent implements OnInit {
         );
 
     peticion.subscribe({
-      next: () => this.recargarAsignaciones(),
+      next: (respuesta) => {
+        this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
+        this.recargarAsignaciones();
+      },
       error: (error) => {
         this.guardando = false;
         this.mostrarMensajeModal(

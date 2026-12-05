@@ -3,6 +3,9 @@ import { Injectable } from '@angular/core';
 import { Subject,Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
+import { API_URL } from '../config/api.config';
+import { RespuestaApi } from '../models/respuesta-api';
+
 export interface PrestamoListado {
   codp: number;
   fecha: string;
@@ -65,7 +68,7 @@ export interface FiltrosPrestamo {
 @Injectable({ providedIn: 'root' })
 export class PrestamoService {
 
-  private url = 'http://localhost:8043/prestamos';
+  private url = `${API_URL}/prestamos`;
 
   constructor(private http: HttpClient) {}
 
@@ -95,8 +98,8 @@ export class PrestamoService {
     return this.http.get<PrestamoDetalle>(`${this.url}/${codp}`);
   }
 
-  crear(datos: PrestamoDatos): Observable<PrestamoDetalle> {
-  return this.http.post<PrestamoDetalle>(this.url, datos).pipe(
+  crear(datos: PrestamoDatos): Observable<RespuestaApi<PrestamoDetalle>> {
+  return this.http.post<RespuestaApi<PrestamoDetalle>>(this.url, datos).pipe(
 
     tap(() => {
       this.prestamoActualizado.next();
@@ -105,15 +108,15 @@ export class PrestamoService {
   );
 }
 
-  darDeBaja(codp: number): Observable<PrestamoDetalle> {
-    return this.http.put<PrestamoDetalle>(
+  darDeBaja(codp: number): Observable<RespuestaApi<PrestamoDetalle>> {
+    return this.http.put<RespuestaApi<PrestamoDetalle>>(
       `${this.url}/${codp}/baja`,
       {}
     );
   }
 
-  habilitar(codp: number): Observable<PrestamoDetalle> {
-    return this.http.put<PrestamoDetalle>(
+  habilitar(codp: number): Observable<RespuestaApi<PrestamoDetalle>> {
+    return this.http.put<RespuestaApi<PrestamoDetalle>>(
       `${this.url}/${codp}/alta`,
       {}
     );

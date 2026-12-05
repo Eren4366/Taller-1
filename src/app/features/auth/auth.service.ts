@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import { API_URL } from '../../core/config/api.config';
+import { RespuestaApi } from '../../core/models/respuesta-api';
 
 export interface AuthResponse{
     login: string;
@@ -8,13 +12,15 @@ export interface AuthResponse{
     codper:number;
     token: string;
     roles?: string[];
+    titulo?: string;
+    mensaje?: string;
 }
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
-  private url = 'http://localhost:8043/auth';
+  private url = `${API_URL}/auth`;
 
   constructor(private http: HttpClient) {
   }
@@ -57,18 +63,15 @@ export class AuthService {
   cambiarFoto(
     codper: number,
     archivo: File
-  ){
+  ): Observable<RespuestaApi<string>> {
     const datos = new FormData();
     datos.append('foto',archivo);
 
-    return this.http.post(
-        'http://localhost:8043/personas/'
+    return this.http.post<RespuestaApi<string>>(
+        `${API_URL}/personas/`
         +codper
         +'/foto',
-        datos,
-        {
-            responseType: 'text'
-        }
+        datos
     );
   }
 

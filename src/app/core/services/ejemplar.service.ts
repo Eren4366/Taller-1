@@ -2,6 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { API_URL } from '../config/api.config';
+import { RespuestaApi } from '../models/respuesta-api';
+
 export interface Ejemplar {
   codinv: number;
   disponible: string;
@@ -17,7 +20,7 @@ export interface Ejemplar {
 @Injectable({ providedIn: 'root' })
 export class EjemplarService {
 
-  private url = 'http://localhost:8043/ejemplares';
+  private url = `${API_URL}/ejemplares`;
 
   constructor(private http: HttpClient) {}
 
@@ -35,26 +38,26 @@ export class EjemplarService {
     );
   }
 
-  crear(codt: number, perResp?: string): Observable<Ejemplar> {
-    return this.http.post<Ejemplar>(this.url, { codt, perResp });
+  crear(codt: number, perResp?: string): Observable<RespuestaApi<Ejemplar>> {
+    return this.http.post<RespuestaApi<Ejemplar>>(this.url, { codt, perResp });
   }
 
-  renumerar(codinv: number, nuevo: number): Observable<Ejemplar> {
-    return this.http.put<Ejemplar>(
+  renumerar(codinv: number, nuevo: number): Observable<RespuestaApi<Ejemplar>> {
+    return this.http.put<RespuestaApi<Ejemplar>>(
       `${this.url}/${codinv}`,
       { codinv: nuevo }
     );
   }
 
-  darDeBaja(codinv: number): Observable<Ejemplar> {
-    return this.http.put<Ejemplar>(
+  darDeBaja(codinv: number): Observable<RespuestaApi<Ejemplar>> {
+    return this.http.put<RespuestaApi<Ejemplar>>(
       `${this.url}/${codinv}/baja`,
       {}
     );
   }
 
-  habilitar(codinv: number): Observable<Ejemplar> {
-    return this.http.put<Ejemplar>(
+  habilitar(codinv: number): Observable<RespuestaApi<Ejemplar>> {
+    return this.http.put<RespuestaApi<Ejemplar>>(
       `${this.url}/${codinv}/alta`,
       {}
     );

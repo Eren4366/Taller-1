@@ -317,16 +317,13 @@ export class GestionDevolucionesComponent implements OnInit {
       login: this.loginDevolucion.trim(),
       ejemplares: this.seleccionados
     }).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.detalle = null;
         this.seleccionados = [];
         this.paginaActual = 1;
         this.cargarPrestamos();
-        this.mostrarMensajeModal(
-          'Operacion exitosa',
-          'La devolucion se registro correctamente.'
-        );
+        this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
       },
       error: (error) => {
         this.guardando = false;

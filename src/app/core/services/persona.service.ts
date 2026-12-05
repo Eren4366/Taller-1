@@ -3,6 +3,9 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+import { API_URL } from '../config/api.config';
+import { RespuestaApi } from '../models/respuesta-api';
+
 export interface Persona {
   codper: number;
   nombre: string;
@@ -38,7 +41,7 @@ export interface PersonaDetalle extends Persona {
 })
 export class PersonaService {
 
-  private url = 'http://localhost:8043/personas';
+  private url = `${API_URL}/personas`;
 
   constructor(private http: HttpClient) {}
 
@@ -46,8 +49,8 @@ export class PersonaService {
     return this.http.get<Persona[]>(this.url);
   }
 
-  crearPersona(datos: PersonaRegistro): Observable<Persona> {
-    return this.http.post<Persona>(this.url, datos);
+  crearPersona(datos: PersonaRegistro): Observable<RespuestaApi<Persona>> {
+    return this.http.post<RespuestaApi<Persona>>(this.url, datos);
   }
 
   obtenerPersonaCompleta(codper: number): Observable<PersonaDetalle> {
@@ -59,38 +62,37 @@ export class PersonaService {
   actualizarPersona(
     codper: number,
     datos: PersonaRegistro
-  ): Observable<Persona> {
-    return this.http.put<Persona>(
+  ): Observable<RespuestaApi<Persona>> {
+    return this.http.put<RespuestaApi<Persona>>(
       `${this.url}/${codper}`,
       datos
     );
   }
 
   // B-4.3 Eliminación lógica
-  darDeBaja(codper: number): Observable<Persona> {
-    return this.http.put<Persona>(
+  darDeBaja(codper: number): Observable<RespuestaApi<Persona>> {
+    return this.http.put<RespuestaApi<Persona>>(
       `${this.url}/${codper}/baja`,
       {}
     );
   }
 
   // B-4.4 Habilitar persona dada de baja
-  habilitar(codper: number): Observable<Persona> {
-    return this.http.put<Persona>(
+  habilitar(codper: number): Observable<RespuestaApi<Persona>> {
+    return this.http.put<RespuestaApi<Persona>>(
       `${this.url}/${codper}/alta`,
       {}
     );
   }
 
   // Foto de la persona (B-4.1 y B-3.2)
-  subirFoto(codper: number, archivo: File): Observable<string> {
+  subirFoto(codper: number, archivo: File): Observable<RespuestaApi<string>> {
     const datos = new FormData();
     datos.append('foto', archivo);
 
-    return this.http.post(
+    return this.http.post<RespuestaApi<string>>(
       `${this.url}/${codper}/foto`,
-      datos,
-      { responseType: 'text' }
+      datos
     );
   }
 }

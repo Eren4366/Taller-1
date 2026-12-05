@@ -224,15 +224,12 @@ export class GestionEjemplaresComponent implements OnInit {
       this.textoSeleccionado,
       perResp === '' ? undefined : perResp
     ).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.mostrarFormulario = false;
         this.paginaActual = 1;
         this.cargarEjemplares();
-        this.mostrarMensajeModal(
-          'Operacion exitosa',
-          'El ejemplar se registro correctamente.'
-        );
+        this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
       },
       error: (error) => {
         this.guardando = false;
@@ -288,15 +285,12 @@ export class GestionEjemplaresComponent implements OnInit {
       this.ejemplarRenumerar.codinv,
       this.nuevoCodinv
     ).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.ejemplarRenumerar = null;
         this.nuevoCodinv = null;
         this.cargarEjemplares();
-        this.mostrarMensajeModal(
-          'Operacion exitosa',
-          'El numero de inventario se modifico correctamente.'
-        );
+        this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
       },
       error: (error) => {
         this.guardando = false;
@@ -316,12 +310,9 @@ export class GestionEjemplaresComponent implements OnInit {
       'Eliminar ejemplar',
       `Desea dar de baja el ejemplar ${ejemplar.codinv}?`,
       () => this.ejemplarService.darDeBaja(ejemplar.codinv).subscribe({
-        next: () => {
+        next: (respuesta) => {
           this.cargarEjemplares();
-          this.mostrarMensajeModal(
-            'Ejemplar dado de baja',
-            'El ejemplar fue dado de baja correctamente.'
-          );
+          this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
         },
         error: (error) => this.mostrarMensajeModal(
           'Error',
@@ -336,12 +327,9 @@ export class GestionEjemplaresComponent implements OnInit {
       'Habilitar ejemplar',
       `Desea habilitar nuevamente el ejemplar ${ejemplar.codinv}?`,
       () => this.ejemplarService.habilitar(ejemplar.codinv).subscribe({
-        next: () => {
+        next: (respuesta) => {
           this.cargarEjemplares();
-          this.mostrarMensajeModal(
-            'Ejemplar habilitado',
-            'El ejemplar fue habilitado correctamente.'
-          );
+          this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
         },
         error: (error) => this.mostrarMensajeModal(
           'Error',

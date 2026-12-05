@@ -166,15 +166,13 @@ export class GestionMenusComponent implements OnInit {
       : this.seguridadService.crearMenu(nombre);
 
     peticion.subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.mostrarFormulario = false;
         this.cargarMenus();
         this.mostrarMensajeModal(
-          'Operacion exitosa',
-          this.modoEdicion
-            ? 'El menu se modifico correctamente.'
-            : 'El menu se registro correctamente.'
+          respuesta.titulo,
+          respuesta.mensaje
         );
       },
       error: (error) => {
@@ -196,11 +194,11 @@ export class GestionMenusComponent implements OnInit {
       'Eliminar menu',
       `Desea dar de baja el menu "${menu.nombre}"?`,
       () => this.seguridadService.darDeBajaMenu(menu.codm).subscribe({
-        next: () => {
+        next: (respuesta) => {
           this.cargarMenus();
           this.mostrarMensajeModal(
-            'Menu dado de baja',
-            'El menu fue dado de baja correctamente.'
+            respuesta.titulo,
+            respuesta.mensaje
           );
         },
         error: (error) => this.mostrarMensajeModal(
@@ -216,11 +214,11 @@ export class GestionMenusComponent implements OnInit {
       'Habilitar menu',
       `Desea habilitar nuevamente el menu "${menu.nombre}"?`,
       () => this.seguridadService.habilitarMenu(menu.codm).subscribe({
-        next: () => {
+        next: (respuesta) => {
           this.cargarMenus();
           this.mostrarMensajeModal(
-            'Menu habilitado',
-            'El menu fue habilitado correctamente.'
+            respuesta.titulo,
+            respuesta.mensaje
           );
         },
         error: (error) => this.mostrarMensajeModal(

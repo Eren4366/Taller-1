@@ -160,15 +160,13 @@ export class GestionTiposComponent implements OnInit {
     this.guardando = true;
 
     peticion.subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.mostrarFormulario = false;
 
         this.mostrarMensajeModal(
-          'Operacion exitosa',
-          editando
-            ? 'El tipo se modifico correctamente.'
-            : 'El tipo se registro correctamente.'
+          respuesta.titulo,
+          respuesta.mensaje
         );
 
         this.reiniciarPaginacion();
@@ -198,10 +196,10 @@ export class GestionTiposComponent implements OnInit {
 
   private ejecutarBaja(tipo: TipoTexto): void {
     this.catalogoService.darDeBajaTipo(tipo.codtipo).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.mostrarMensajeModal(
-          'Tipo dado de baja',
-          `El tipo "${tipo.nombre}" fue dado de baja correctamente.`
+          respuesta.titulo,
+          respuesta.mensaje
         );
         this.cargarTipos();
       },
@@ -226,10 +224,10 @@ export class GestionTiposComponent implements OnInit {
 
   private ejecutarAlta(tipo: TipoTexto): void {
     this.catalogoService.habilitarTipo(tipo.codtipo).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.mostrarMensajeModal(
-          'Tipo habilitado',
-          `El tipo "${tipo.nombre}" fue habilitado correctamente.`
+          respuesta.titulo,
+          respuesta.mensaje
         );
         this.cargarTipos();
       },

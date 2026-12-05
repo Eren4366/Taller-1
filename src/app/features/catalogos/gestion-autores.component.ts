@@ -204,15 +204,13 @@ export class GestionAutoresComponent implements OnInit {
     this.guardando = true;
 
     peticion.subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.mostrarFormulario = false;
 
         this.mostrarMensajeModal(
-          'Operacion exitosa',
-          editando
-            ? 'El autor se modifico correctamente.'
-            : 'El autor se registro correctamente.'
+          respuesta.titulo,
+          respuesta.mensaje
         );
 
         this.reiniciarPaginacion();
@@ -243,10 +241,10 @@ export class GestionAutoresComponent implements OnInit {
 
   private ejecutarBaja(autor: Autor): void {
     this.catalogoService.darDeBajaAutor(autor.coda).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.mostrarMensajeModal(
-          'Autor dado de baja',
-          `${this.nombreCompleto(autor)} fue dado de baja correctamente.`
+          respuesta.titulo,
+          respuesta.mensaje
         );
         this.cargarAutores();
       },
@@ -271,10 +269,10 @@ export class GestionAutoresComponent implements OnInit {
 
   private ejecutarAlta(autor: Autor): void {
     this.catalogoService.habilitarAutor(autor.coda).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.mostrarMensajeModal(
-          'Autor habilitado',
-          `${this.nombreCompleto(autor)} fue habilitado correctamente.`
+          respuesta.titulo,
+          respuesta.mensaje
         );
         this.cargarAutores();
       },

@@ -3,6 +3,9 @@ import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
+import { API_URL } from '../config/api.config';
+import { RespuestaApi } from '../models/respuesta-api';
+
 export interface DevolucionListado {
   codd: number;
   fecha: string;
@@ -48,7 +51,7 @@ export interface FiltrosDevolucion {
 @Injectable({ providedIn: 'root' })
 export class DevolucionService {
 
-  private url = 'http://localhost:8043/devoluciones';
+  private url = `${API_URL}/devoluciones`;
 
   private devolucionActualizada = new Subject<void>();
 
@@ -81,8 +84,8 @@ export class DevolucionService {
     return this.http.get<DevolucionDetalle>(`${this.url}/${codd}`);
   }
 
-  registrar(datos: DevolucionDatos): Observable<DevolucionDetalle> {
-  return this.http.post<DevolucionDetalle>(
+  registrar(datos: DevolucionDatos): Observable<RespuestaApi<DevolucionDetalle>> {
+  return this.http.post<RespuestaApi<DevolucionDetalle>>(
     this.url,
     datos
   ).pipe(
@@ -92,8 +95,8 @@ export class DevolucionService {
   );
 }
 
-  anular(codd: number): Observable<DevolucionDetalle> {
-  return this.http.delete<DevolucionDetalle>(
+  anular(codd: number): Observable<RespuestaApi<DevolucionDetalle>> {
+  return this.http.delete<RespuestaApi<DevolucionDetalle>>(
     `${this.url}/${codd}`
   ).pipe(
     tap(() => {

@@ -10,23 +10,22 @@ import { UiSesionService } from '../../core/services/ui-sesion.service';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { PrestamoService,PrestamoDetalle } from '../../core/services/prestamo.service'; 
 import { DevolucionService } from '../../core/services/devolucion.service';
+import { FotoBackendDirective } from '../../shared/foto/foto-backend.directive';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, FormsModule, IconComponent],
+  imports: [RouterOutlet, FormsModule, IconComponent, FotoBackendDirective],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.css'
 })
 export class MainLayoutComponent implements OnDestroy {
 
-  private baseFotos = 'http://localhost:8043/fotos/';
-
   usuarioConectado: string = 'Invitado';
   conectado: boolean = false;
   mostrarUsuario: boolean = false;
 
-  fotoUsuario: string = 'fotos/usuario-default.png';
+  fotoUsuario: string | null = null;
 
   mostrarLogin: boolean = false;
   usuarioLogin: string = '';
@@ -35,7 +34,7 @@ export class MainLayoutComponent implements OnDestroy {
   // B-3.2 Modificar la foto del usuario
   mostrarModalFoto: boolean = false;
   fotoSeleccionada: File | null = null;
-  fotoPrevia: string = 'fotos/usuario-default.png';
+  fotoPrevia: string = '';
 
   menuAbierto: boolean = false;
 
@@ -126,28 +125,15 @@ export class MainLayoutComponent implements OnDestroy {
     if (usuario != null) {
       this.usuarioConectado = usuario.nombreCompleto;
       this.conectado = true;
-      this.fotoUsuario = this.urlFoto(usuario.foto);
+      this.fotoUsuario = usuario.foto;
     } else {
       this.usuarioConectado = 'Invitado';
       this.conectado = false;
-      this.fotoUsuario = 'fotos/usuario-default.png';
+      this.fotoUsuario = null;
     }
     this.cargarLibrosPrestados();
   }
 
-  private urlFoto(foto: string | null): string {
-    if (foto != null && foto !== '') {
-      return this.baseFotos + foto;
-    }
-
-    return 'fotos/usuario-default.png';
-  }
-
-  usarFotoPorDefecto(event: Event): void {
-    const imagen = event.target as HTMLImageElement;
-    imagen.onerror = null;
-    imagen.src = 'fotos/usuario-default.png';
-  }
 
   // Carga los roles y menús que le corresponden al usuario (B-1 y B-2)
   cargarRolesYMenus(): void {
@@ -240,7 +226,7 @@ export class MainLayoutComponent implements OnDestroy {
 
       this.usuarioConectado = 'Invitado';
       this.conectado = false;
-      this.fotoUsuario = 'fotos/usuario-default.png';
+      this.fotoUsuario = null;
       this.mostrarUsuario = false;
 
       this.roles = [];
@@ -293,7 +279,7 @@ export class MainLayoutComponent implements OnDestroy {
     }
 
     this.fotoSeleccionada = null;
-    this.fotoPrevia = this.fotoUsuario;
+    this.fotoPrevia = '';
     this.mostrarModalFoto = true;
   }
 
@@ -316,18 +302,17 @@ export class MainLayoutComponent implements OnDestroy {
     this.authService
       .cambiarFoto(usuario.codper, this.fotoSeleccionada)
       .subscribe({
-        next: (nombreFoto) => {
+        next: (respuesta) => {
+          const nombreFoto = respuesta.datos;
+
           usuario.foto = nombreFoto;
           this.authService.guardarUsuario(usuario);
-          this.fotoUsuario = this.baseFotos + nombreFoto;
+          this.fotoUsuario = nombreFoto;
 
           this.mostrarModalFoto = false;
           this.fotoSeleccionada = null;
 
-          this.mostrarMensajeModal(
-            'Foto actualizada',
-            'La foto se actualizó correctamente.'
-          );
+          this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
         },
         error: (error) => {
           console.error(error);
@@ -357,7 +342,7 @@ export class MainLayoutComponent implements OnDestroy {
 
           this.usuarioConectado = respuesta.nombreCompleto;
           this.conectado = true;
-          this.fotoUsuario = this.urlFoto(respuesta.foto);
+          this.fotoUsuario = respuesta.foto;
 
           this.mostrarLogin = false;
           this.usuarioLogin = '';
@@ -369,8 +354,8 @@ export class MainLayoutComponent implements OnDestroy {
           this.router.navigate(['/busqueda']);
 
           this.mostrarMensajeModal(
-            'Bienvenido',
-            respuesta.nombreCompleto
+            respuesta.titulo ?? 'Bienvenido',
+            respuesta.mensaje ?? respuesta.nombreCompleto
           );
         },
         error: (error) => {

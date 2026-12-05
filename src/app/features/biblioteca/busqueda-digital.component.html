@@ -113,7 +113,11 @@
       }
 
       <div class="area-impresion">
-        @if (urlVisor != null) {
+        @if (cargandoDocumento) {
+          <div class="mensaje-vacio">
+            Cargando documento...
+          </div>
+        } @else if (urlVisor != null) {
           <iframe class="visor" [src]="urlVisor"
             title="Documento digital"></iframe>
         } @else {

@@ -2,6 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { API_URL } from '../config/api.config';
+import { RespuestaApi } from '../models/respuesta-api';
+
 export interface Area {
   coda: number;
   nombre: string;
@@ -61,7 +64,7 @@ export interface AutorDatos {
 @Injectable({ providedIn: 'root' })
 export class CatalogoService {
 
-  private url = 'http://localhost:8043';
+  private url = `${API_URL}`;
 
   constructor(private http: HttpClient) {}
 
@@ -70,20 +73,20 @@ export class CatalogoService {
     return this.http.get<Area[]>(`${this.url}/areas`);
   }
 
-  crearArea(datos: AreaDatos): Observable<Area> {
-    return this.http.post<Area>(`${this.url}/areas`, datos);
+  crearArea(datos: AreaDatos): Observable<RespuestaApi<Area>> {
+    return this.http.post<RespuestaApi<Area>>(`${this.url}/areas`, datos);
   }
 
-  actualizarArea(coda: number, datos: AreaDatos): Observable<Area> {
-    return this.http.put<Area>(`${this.url}/areas/${coda}`, datos);
+  actualizarArea(coda: number, datos: AreaDatos): Observable<RespuestaApi<Area>> {
+    return this.http.put<RespuestaApi<Area>>(`${this.url}/areas/${coda}`, datos);
   }
 
-  darDeBajaArea(coda: number): Observable<Area> {
-    return this.http.put<Area>(`${this.url}/areas/${coda}/baja`, {});
+  darDeBajaArea(coda: number): Observable<RespuestaApi<Area>> {
+    return this.http.put<RespuestaApi<Area>>(`${this.url}/areas/${coda}/baja`, {});
   }
 
-  habilitarArea(coda: number): Observable<Area> {
-    return this.http.put<Area>(`${this.url}/areas/${coda}/alta`, {});
+  habilitarArea(coda: number): Observable<RespuestaApi<Area>> {
+    return this.http.put<RespuestaApi<Area>>(`${this.url}/areas/${coda}/alta`, {});
   }
 
   // B-7 Editoriales
@@ -91,26 +94,26 @@ export class CatalogoService {
     return this.http.get<Editorial[]>(`${this.url}/editoriales`);
   }
 
-  crearEditorial(datos: EditorialDatos): Observable<Editorial> {
-    return this.http.post<Editorial>(`${this.url}/editoriales`, datos);
+  crearEditorial(datos: EditorialDatos): Observable<RespuestaApi<Editorial>> {
+    return this.http.post<RespuestaApi<Editorial>>(`${this.url}/editoriales`, datos);
   }
 
-  actualizarEditorial(code: number, datos: EditorialDatos): Observable<Editorial> {
-    return this.http.put<Editorial>(
+  actualizarEditorial(code: number, datos: EditorialDatos): Observable<RespuestaApi<Editorial>> {
+    return this.http.put<RespuestaApi<Editorial>>(
       `${this.url}/editoriales/${code}`,
       datos
     );
   }
 
-  darDeBajaEditorial(code: number): Observable<Editorial> {
-    return this.http.put<Editorial>(
+  darDeBajaEditorial(code: number): Observable<RespuestaApi<Editorial>> {
+    return this.http.put<RespuestaApi<Editorial>>(
       `${this.url}/editoriales/${code}/baja`,
       {}
     );
   }
 
-  habilitarEditorial(code: number): Observable<Editorial> {
-    return this.http.put<Editorial>(
+  habilitarEditorial(code: number): Observable<RespuestaApi<Editorial>> {
+    return this.http.put<RespuestaApi<Editorial>>(
       `${this.url}/editoriales/${code}/alta`,
       {}
     );
@@ -121,26 +124,26 @@ export class CatalogoService {
     return this.http.get<TipoTexto[]>(`${this.url}/tipos`);
   }
 
-  crearTipo(datos: TipoDatos): Observable<TipoTexto> {
-    return this.http.post<TipoTexto>(`${this.url}/tipos`, datos);
+  crearTipo(datos: TipoDatos): Observable<RespuestaApi<TipoTexto>> {
+    return this.http.post<RespuestaApi<TipoTexto>>(`${this.url}/tipos`, datos);
   }
 
-  actualizarTipo(codtipo: number, datos: TipoDatos): Observable<TipoTexto> {
-    return this.http.put<TipoTexto>(
+  actualizarTipo(codtipo: number, datos: TipoDatos): Observable<RespuestaApi<TipoTexto>> {
+    return this.http.put<RespuestaApi<TipoTexto>>(
       `${this.url}/tipos/${codtipo}`,
       datos
     );
   }
 
-  darDeBajaTipo(codtipo: number): Observable<TipoTexto> {
-    return this.http.put<TipoTexto>(
+  darDeBajaTipo(codtipo: number): Observable<RespuestaApi<TipoTexto>> {
+    return this.http.put<RespuestaApi<TipoTexto>>(
       `${this.url}/tipos/${codtipo}/baja`,
       {}
     );
   }
 
-  habilitarTipo(codtipo: number): Observable<TipoTexto> {
-    return this.http.put<TipoTexto>(
+  habilitarTipo(codtipo: number): Observable<RespuestaApi<TipoTexto>> {
+    return this.http.put<RespuestaApi<TipoTexto>>(
       `${this.url}/tipos/${codtipo}/alta`,
       {}
     );
@@ -151,19 +154,19 @@ export class CatalogoService {
     return this.http.get<Autor[]>(`${this.url}/autores`);
   }
 
-  crearAutor(datos: AutorDatos): Observable<Autor> {
-    return this.http.post<Autor>(`${this.url}/autores`, datos);
+  crearAutor(datos: AutorDatos): Observable<RespuestaApi<Autor>> {
+    return this.http.post<RespuestaApi<Autor>>(`${this.url}/autores`, datos);
   }
 
-  actualizarAutor(coda: number, datos: AutorDatos): Observable<Autor> {
-    return this.http.put<Autor>(`${this.url}/autores/${coda}`, datos);
+  actualizarAutor(coda: number, datos: AutorDatos): Observable<RespuestaApi<Autor>> {
+    return this.http.put<RespuestaApi<Autor>>(`${this.url}/autores/${coda}`, datos);
   }
 
-  darDeBajaAutor(coda: number): Observable<Autor> {
-    return this.http.put<Autor>(`${this.url}/autores/${coda}/baja`, {});
+  darDeBajaAutor(coda: number): Observable<RespuestaApi<Autor>> {
+    return this.http.put<RespuestaApi<Autor>>(`${this.url}/autores/${coda}/baja`, {});
   }
 
-  habilitarAutor(coda: number): Observable<Autor> {
-    return this.http.put<Autor>(`${this.url}/autores/${coda}/alta`, {});
+  habilitarAutor(coda: number): Observable<RespuestaApi<Autor>> {
+    return this.http.put<RespuestaApi<Autor>>(`${this.url}/autores/${coda}/alta`, {});
   }
 }

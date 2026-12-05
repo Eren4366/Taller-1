@@ -149,15 +149,13 @@ export class GestionAreasComponent implements OnInit {
     this.guardando = true;
 
     peticion.subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.mostrarFormulario = false;
 
         this.mostrarMensajeModal(
-          'Operacion exitosa',
-          editando
-            ? 'El area se modifico correctamente.'
-            : 'El area se registro correctamente.'
+          respuesta.titulo,
+          respuesta.mensaje
         );
 
         this.reiniciarPaginacion();
@@ -187,10 +185,10 @@ export class GestionAreasComponent implements OnInit {
 
   private ejecutarBaja(area: Area): void {
     this.catalogoService.darDeBajaArea(area.coda).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.mostrarMensajeModal(
-          'Area dada de baja',
-          `El area "${area.nombre}" fue dada de baja correctamente.`
+          respuesta.titulo,
+          respuesta.mensaje
         );
         this.cargarAreas();
       },
@@ -215,10 +213,10 @@ export class GestionAreasComponent implements OnInit {
 
   private ejecutarAlta(area: Area): void {
     this.catalogoService.habilitarArea(area.coda).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.mostrarMensajeModal(
-          'Area habilitada',
-          `El area "${area.nombre}" fue habilitada correctamente.`
+          respuesta.titulo,
+          respuesta.mensaje
         );
         this.cargarAreas();
       },

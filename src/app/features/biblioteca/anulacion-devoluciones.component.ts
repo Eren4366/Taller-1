@@ -165,14 +165,11 @@ export class AnulacionDevolucionesComponent implements OnInit {
     this.guardando = true;
 
     this.devolucionService.anular(codd).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.detalle = null;
         this.cargarDevoluciones();
-        this.mostrarMensajeModal(
-          'Devolucion anulada',
-          'La devolucion fue anulada correctamente.'
-        );
+        this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
       },
       error: (error) => {
         this.guardando = false;

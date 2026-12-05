@@ -113,8 +113,7 @@
               <td>
                 <img
                   class="foto-persona"
-                  [src]="obtenerFoto(persona.foto)"
-                  (error)="manejarErrorImagen($event)"
+                  [fotoBackend]="persona.foto"
                   alt="Foto de la persona">
               </td>
 
@@ -317,11 +316,17 @@
 
         <!-- Foto de la persona -->
         <div class="seccion-foto">
-          <img
-            class="foto-formulario"
-            [src]="fotoPrevia"
-            (error)="manejarErrorImagen($event)"
-            alt="Foto de la persona">
+          @if (fotoSeleccionada) {
+            <img
+              class="foto-formulario"
+              [src]="fotoPrevia"
+              alt="Foto de la persona">
+          } @else {
+            <img
+              class="foto-formulario"
+              [fotoBackend]="fotoFormulario"
+              alt="Foto de la persona">
+          }
 
           <div class="datos-foto">
             <span class="titulo-foto">Foto de la persona</span>
@@ -652,8 +657,7 @@
 
             <div class="ficha-foto">
               <img
-                [src]="obtenerFoto(detalle.foto)"
-                (error)="manejarErrorImagen($event)"
+                [fotoBackend]="detalle.foto"
                 alt="Foto de la persona">
             </div>
 

@@ -156,15 +156,13 @@ export class GestionEditorialesComponent implements OnInit {
     this.guardando = true;
 
     peticion.subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.mostrarFormulario = false;
 
         this.mostrarMensajeModal(
-          'Operacion exitosa',
-          editando
-            ? 'La editorial se modifico correctamente.'
-            : 'La editorial se registro correctamente.'
+          respuesta.titulo,
+          respuesta.mensaje
         );
 
         this.reiniciarPaginacion();
@@ -194,10 +192,10 @@ export class GestionEditorialesComponent implements OnInit {
 
   private ejecutarBaja(editorial: Editorial): void {
     this.catalogoService.darDeBajaEditorial(editorial.code).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.mostrarMensajeModal(
-          'Editorial dada de baja',
-          `La editorial "${editorial.nombre}" fue dada de baja correctamente.`
+          respuesta.titulo,
+          respuesta.mensaje
         );
         this.cargarEditoriales();
       },
@@ -225,10 +223,10 @@ export class GestionEditorialesComponent implements OnInit {
 
   private ejecutarAlta(editorial: Editorial): void {
     this.catalogoService.habilitarEditorial(editorial.code).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.mostrarMensajeModal(
-          'Editorial habilitada',
-          `La editorial "${editorial.nombre}" fue habilitada correctamente.`
+          respuesta.titulo,
+          respuesta.mensaje
         );
         this.cargarEditoriales();
       },

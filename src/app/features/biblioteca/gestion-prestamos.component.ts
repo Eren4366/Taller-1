@@ -417,15 +417,12 @@ export class GestionPrestamosComponent implements OnInit {
       login: this.formulario.login.trim(),
       ejemplares: this.seleccionados.map(e => e.codinv)
     }).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardando = false;
         this.mostrarFormulario = false;
         this.paginaActual = 1;
         this.cargarPrestamos();
-        this.mostrarMensajeModal(
-          'Operacion exitosa',
-          'El prestamo se registro correctamente.'
-        );
+        this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
       },
       error: (error) => {
         this.guardando = false;
@@ -456,12 +453,9 @@ export class GestionPrestamosComponent implements OnInit {
       'Eliminar prestamo',
       `Desea dar de baja el prestamo ${prestamo.codp}?`,
       () => this.prestamoService.darDeBaja(prestamo.codp).subscribe({
-        next: () => {
+        next: (respuesta) => {
           this.cargarPrestamos();
-          this.mostrarMensajeModal(
-            'Prestamo dado de baja',
-            'El prestamo fue dado de baja correctamente.'
-          );
+          this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
         },
         error: (error) => this.mostrarMensajeModal(
           'Error',
@@ -476,12 +470,9 @@ export class GestionPrestamosComponent implements OnInit {
       'Habilitar prestamo',
       `Desea habilitar nuevamente el prestamo ${prestamo.codp}?`,
       () => this.prestamoService.habilitar(prestamo.codp).subscribe({
-        next: () => {
+        next: (respuesta) => {
           this.cargarPrestamos();
-          this.mostrarMensajeModal(
-            'Prestamo habilitado',
-            'El prestamo fue habilitado correctamente.'
-          );
+          this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
         },
         error: (error) => this.mostrarMensajeModal(
           'Error',

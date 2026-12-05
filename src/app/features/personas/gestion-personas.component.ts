@@ -10,6 +10,7 @@ import {
 } from '../../core/services/persona.service';
 import { UsuarioService } from '../../core/services/usuario.service';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { FotoBackendDirective } from '../../shared/foto/foto-backend.directive';
 
 interface PersonaFormulario {
   nombre: string;
@@ -27,11 +28,9 @@ interface PersonaFormulario {
   standalone: true,
   templateUrl: './gestion-personas.component.html',
   styleUrl: './gestion-personas.component.css',
-  imports: [FormsModule, IconComponent]
+  imports: [FormsModule, IconComponent, FotoBackendDirective]
 })
 export class GestionPersonasComponent implements OnInit {
-
-  private baseFotos = 'http://localhost:8043/fotos/';
 
   // Lista y carga de personas
   personas: Persona[] = [];
@@ -69,7 +68,8 @@ export class GestionPersonasComponent implements OnInit {
 
   // Foto del formulario
   fotoSeleccionada: File | null = null;
-  fotoPrevia = 'fotos/usuario-default.png';
+  fotoPrevia = '';
+  fotoFormulario: string | null = null;
 
   // B-4 [8] Ver e imprimir los datos completos
   mostrarDetalle = false;
@@ -137,7 +137,8 @@ export class GestionPersonasComponent implements OnInit {
     this.personaEditando = null;
     this.nuevaPersona = this.formularioVacio();
     this.fotoSeleccionada = null;
-    this.fotoPrevia = 'fotos/usuario-default.png';
+    this.fotoPrevia = '';
+    this.fotoFormulario = null;
     this.mostrarFormulario = true;
   }
 
@@ -173,7 +174,8 @@ export class GestionPersonasComponent implements OnInit {
           };
 
           this.fotoSeleccionada = null;
-          this.fotoPrevia = this.obtenerFoto(detalle.foto);
+          this.fotoPrevia = '';
+          this.fotoFormulario = detalle.foto;
 
           this.mostrarFormulario = true;
         },
@@ -229,7 +231,7 @@ export class GestionPersonasComponent implements OnInit {
 
   quitarFotoFormulario(): void {
     this.fotoSeleccionada = null;
-    this.fotoPrevia = 'fotos/usuario-default.png';
+    this.fotoPrevia = '';
   }
 
   // B-4.1 / B-4.2 Validación antes de confirmar el guardado
@@ -324,17 +326,14 @@ export class GestionPersonasComponent implements OnInit {
     this.guardando = true;
 
     peticion.subscribe({
-      next: (personaGuardada) => {
+      next: (respuesta) => {
+        const personaGuardada = respuesta.datos;
+
         const terminar = (avisoFoto: boolean) => {
           this.guardando = false;
           this.mostrarFormulario = false;
 
-          this.mostrarMensajeModal(
-            'Operación exitosa',
-            editando
-              ? 'La persona se actualizó correctamente.'
-              : 'La persona se registró correctamente.'
-          );
+          this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
 
           if (avisoFoto) {
             this.mostrarMensajeModal(
@@ -390,11 +389,8 @@ export class GestionPersonasComponent implements OnInit {
 
   private ejecutarBaja(persona: Persona): void {
     this.personaService.darDeBaja(persona.codper).subscribe({
-      next: () => {
-        this.mostrarMensajeModal(
-          'Persona dada de baja',
-          `${this.nombreCompleto(persona)} fue dada de baja correctamente.`
-        );
+      next: (respuesta) => {
+        this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
         this.cargarPersonas();
       },
       error: (error) => {
@@ -418,11 +414,8 @@ export class GestionPersonasComponent implements OnInit {
 
   private ejecutarAlta(persona: Persona): void {
     this.personaService.habilitar(persona.codper).subscribe({
-      next: () => {
-        this.mostrarMensajeModal(
-          'Persona habilitada',
-          `${this.nombreCompleto(persona)} fue habilitada correctamente.`
-        );
+      next: (respuesta) => {
+        this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
         this.cargarPersonas();
       },
       error: (error) => {
@@ -565,17 +558,12 @@ export class GestionPersonasComponent implements OnInit {
         );
 
     peticion.subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.guardandoAcceso = false;
         this.mostrarAcceso = false;
         this.personaAcceso = null;
 
-        this.mostrarMensajeModal(
-          'Operación exitosa',
-          this.modoAcceso === 'crear'
-            ? 'Los datos de acceso se guardaron correctamente.'
-            : 'La contraseña se modificó correctamente.'
-        );
+        this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
 
         this.cargarPersonas();
       },
@@ -741,20 +729,6 @@ export class GestionPersonasComponent implements OnInit {
 
   obtenerEstado(estado: number): string {
     return estado === 1 ? 'Activo' : 'Baja';
-  }
-
-  obtenerFoto(foto: string | null): string {
-    if (!foto || foto.trim() === '') {
-      return 'fotos/usuario-default.png';
-    }
-
-    return this.baseFotos + foto;
-  }
-
-  manejarErrorImagen(event: Event): void {
-    const imagen = event.target as HTMLImageElement;
-    imagen.onerror = null;
-    imagen.src = 'fotos/usuario-default.png';
   }
 
   mostrarMensajeModal(titulo: string, mensaje: string): void {

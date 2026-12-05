@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { API_URL } from '../config/api.config';
+
 export interface Rol {
   codr: number;
   nombre: string;
@@ -27,7 +29,7 @@ export interface MenuGrupo {
 @Injectable({ providedIn: 'root' })
 export class MenuService {
 
-  private url = 'http://localhost:8043';
+  private url = `${API_URL}`;
 
   constructor(private http: HttpClient) {}
 

@@ -53,8 +53,7 @@
 
       <div class="icono-usuario" (click)="abrirUsuario()">
         <img
-        [src]="fotoUsuario"
-        (error)="usarFotoPorDefecto($event)"
+        [fotoBackend]="fotoUsuario"
         alt="Usuario"
         class="imagen-icono-usuario">
       </div>
@@ -73,8 +72,7 @@
       <div class="bloque-foto">
         <img
         class="foto-usuario" 
-        [src]="fotoUsuario"
-        (error)="usarFotoPorDefecto($event)"
+        [fotoBackend]="fotoUsuario"
         alt="Foto del usuario">
 
         <button class="cambiar-foto" (click)="abrirModalFoto()">
@@ -120,11 +118,17 @@
         </div>
 
         <div class="cuerpo-modal-foto">
-          <img
-            class="vista-foto"
-            [src]="fotoPrevia"
-            (error)="usarFotoPorDefecto($event)"
-            alt="Vista previa de la foto">
+          @if (fotoSeleccionada) {
+            <img
+              class="vista-foto"
+              [src]="fotoPrevia"
+              alt="Vista previa de la foto">
+          } @else {
+            <img
+              class="vista-foto"
+              [fotoBackend]="fotoUsuario"
+              alt="Vista previa de la foto">
+          }
 
           <input
             type="file"

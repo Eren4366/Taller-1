@@ -2,6 +2,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { API_URL } from '../config/api.config';
+import { RespuestaApi } from '../models/respuesta-api';
+
 export interface AutorSimple {
   coda: number;
   nombre: string;
@@ -85,7 +88,7 @@ export interface FiltrosTexto {
 @Injectable({ providedIn: 'root' })
 export class TextoService {
 
-  private url = 'http://localhost:8043';
+  private url = `${API_URL}`;
 
   constructor(private http: HttpClient) {}
 
@@ -115,26 +118,26 @@ export class TextoService {
     return this.http.get<TextoDetalle>(`${this.url}/textos/${codt}`);
   }
 
-  crear(datos: TextoDatos): Observable<TextoDetalle> {
-    return this.http.post<TextoDetalle>(`${this.url}/textos`, datos);
+  crear(datos: TextoDatos): Observable<RespuestaApi<TextoDetalle>> {
+    return this.http.post<RespuestaApi<TextoDetalle>>(`${this.url}/textos`, datos);
   }
 
-  actualizar(codt: number, datos: TextoDatos): Observable<TextoDetalle> {
-    return this.http.put<TextoDetalle>(
+  actualizar(codt: number, datos: TextoDatos): Observable<RespuestaApi<TextoDetalle>> {
+    return this.http.put<RespuestaApi<TextoDetalle>>(
       `${this.url}/textos/${codt}`,
       datos
     );
   }
 
-  darDeBaja(codt: number): Observable<TextoDetalle> {
-    return this.http.put<TextoDetalle>(
+  darDeBaja(codt: number): Observable<RespuestaApi<TextoDetalle>> {
+    return this.http.put<RespuestaApi<TextoDetalle>>(
       `${this.url}/textos/${codt}/baja`,
       {}
     );
   }
 
-  habilitar(codt: number): Observable<TextoDetalle> {
-    return this.http.put<TextoDetalle>(
+  habilitar(codt: number): Observable<RespuestaApi<TextoDetalle>> {
+    return this.http.put<RespuestaApi<TextoDetalle>>(
       `${this.url}/textos/${codt}/alta`,
       {}
     );
@@ -144,15 +147,14 @@ export class TextoService {
     codt: number,
     codtipo: number,
     archivo: File
-  ): Observable<string> {
+  ): Observable<RespuestaApi<string>> {
     const datos = new FormData();
     datos.append('codtipo', String(codtipo));
     datos.append('archivo', archivo);
 
-    return this.http.post(
+    return this.http.post<RespuestaApi<string>>(
       `${this.url}/textos/${codt}/documento`,
-      datos,
-      { responseType: 'text' }
+      datos
     );
   }
 
@@ -182,7 +184,14 @@ export class TextoService {
     return this.http.get<BusquedaDigital>(`${this.url}/busqueda/${codt}`);
   }
 
-  urlDocumento(nombre: string): string {
-    return `${this.url}/documentos/${nombre}`;
+  /**
+   * Descarga el documento digital con HttpClient para que el interceptor
+   * agregue el encabezado que evita la pagina de advertencia de ngrok.
+   */
+  descargarDocumento(nombre: string): Observable<Blob> {
+    return this.http.get(
+      `${this.url}/documentos/${encodeURIComponent(nombre)}`,
+      { responseType: 'blob' }
+    );
   }
 }

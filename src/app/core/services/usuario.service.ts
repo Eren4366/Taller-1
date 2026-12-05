@@ -2,6 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { API_URL } from '../config/api.config';
+import { RespuestaApi } from '../models/respuesta-api';
+
 export interface UsuarioAcceso {
   login: string;
   estado: number;
@@ -14,7 +17,7 @@ export interface UsuarioAcceso {
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
 
-  private url = 'http://localhost:8043/usuarios';
+  private url = `${API_URL}/usuarios`;
 
   constructor(private http: HttpClient) {}
 
@@ -26,15 +29,15 @@ export class UsuarioService {
     login: string;
     password: string;
     codper: number;
-  }): Observable<UsuarioAcceso> {
-    return this.http.post<UsuarioAcceso>(this.url, datos);
+  }): Observable<RespuestaApi<UsuarioAcceso>> {
+    return this.http.post<RespuestaApi<UsuarioAcceso>>(this.url, datos);
   }
 
   modificarPassword(
     login: string,
     password: string
-  ): Observable<UsuarioAcceso> {
-    return this.http.put<UsuarioAcceso>(
+  ): Observable<RespuestaApi<UsuarioAcceso>> {
+    return this.http.put<RespuestaApi<UsuarioAcceso>>(
       `${this.url}/${encodeURIComponent(login)}/password`,
       { password }
     );

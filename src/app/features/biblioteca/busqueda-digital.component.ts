@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Subscription } from 'rxjs';
 
 import {
   Area,
@@ -82,7 +83,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
     }
   `]
 })
-export class BusquedaDigitalComponent implements OnInit {
+export class BusquedaDigitalComponent implements OnInit, OnDestroy {
 
   areas: Area[] = [];
   editoriales: Editorial[] = [];
@@ -100,6 +101,13 @@ export class BusquedaDigitalComponent implements OnInit {
   seleccionado: BusquedaDigital | null = null;
   documentoActual: TipoDocumento | null = null;
 
+  urlVisor: SafeResourceUrl | null = null;
+  urlDescarga = '';
+  cargandoDocumento = false;
+
+  private urlTemporal: string | null = null;
+  private suscripcionDocumento?: Subscription;
+
   mostrarMensaje = false;
   tituloMensaje = '';
   textoMensaje = '';
@@ -113,6 +121,11 @@ export class BusquedaDigitalComponent implements OnInit {
   ngOnInit(): void {
     this.cargarCatalogos();
     this.buscar();
+  }
+
+  ngOnDestroy(): void {
+    this.suscripcionDocumento?.unsubscribe();
+    this.liberarUrlDocumento();
   }
 
   cargarCatalogos(): void {
@@ -173,35 +186,79 @@ export class BusquedaDigitalComponent implements OnInit {
     this.documentoActual = resultado.documentos.length > 0
       ? resultado.documentos[0]
       : null;
+    this.cargarDocumentoActual();
   }
 
   cambiarDocumento(documento: TipoDocumento): void {
     this.documentoActual = documento;
+    this.cargarDocumentoActual();
   }
 
   cerrarDocumento(): void {
+    this.suscripcionDocumento?.unsubscribe();
+    this.liberarUrlDocumento();
     this.seleccionado = null;
     this.documentoActual = null;
   }
 
-  get urlVisor(): SafeResourceUrl | null {
-    if (this.documentoActual == null
-        || this.documentoActual.docum == null
-        || this.documentoActual.docum === '') {
-      return null;
+  /**
+   * Descarga el documento con HttpClient para evitar la advertencia de
+   * ngrok y lo muestra desde una URL temporal (blob).
+   */
+  private cargarDocumentoActual(): void {
+    this.suscripcionDocumento?.unsubscribe();
+    this.liberarUrlDocumento();
+
+    const documento = this.documentoActual;
+
+    if (documento == null
+        || documento.docum == null
+        || documento.docum === '') {
+      return;
     }
 
-    return this.sanitizer.bypassSecurityTrustResourceUrl(
-      this.textoService.urlDocumento(this.documentoActual.docum)
-    );
+    this.cargandoDocumento = true;
+
+    this.suscripcionDocumento =
+      this.textoService.descargarDocumento(documento.docum).subscribe({
+        next: (blob) => {
+          this.cargandoDocumento = false;
+
+          if (blob == null || blob.size === 0
+              || blob.type.startsWith('text/html')) {
+            this.mostrarMensajeModal(
+              'Documento digital',
+              'No se pudo abrir el documento digital.'
+            );
+            return;
+          }
+
+          this.urlTemporal = URL.createObjectURL(blob);
+          this.urlDescarga = this.urlTemporal;
+          this.urlVisor = this.sanitizer
+            .bypassSecurityTrustResourceUrl(this.urlTemporal);
+        },
+        error: (error) => {
+          this.cargandoDocumento = false;
+          this.mostrarMensajeModal(
+            'Documento digital',
+            this.mensajeDeError(
+              error,
+              'No se pudo abrir el documento digital.'
+            )
+          );
+        }
+      });
   }
 
-  get urlDescarga(): string {
-    if (this.documentoActual == null || this.documentoActual.docum == null) {
-      return '';
+  private liberarUrlDocumento(): void {
+    if (this.urlTemporal != null) {
+      URL.revokeObjectURL(this.urlTemporal);
+      this.urlTemporal = null;
     }
 
-    return this.textoService.urlDocumento(this.documentoActual.docum);
+    this.urlVisor = null;
+    this.urlDescarga = '';
   }
 
   documentoSeleccionado(documento: TipoDocumento): boolean {

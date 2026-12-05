@@ -16,6 +16,7 @@ import {
   TextoService,
   TipoDocumento
 } from '../../core/services/texto.service';
+import { RespuestaApi } from '../../core/models/respuesta-api';
 import { IconComponent } from '../../shared/icon/icon.component';
 
 interface TextoFormulario {
@@ -411,8 +412,8 @@ export class GestionTextosComponent implements OnInit {
       : this.textoService.crear(datos);
 
     peticion.subscribe({
-      next: (texto) => {
-        this.subirArchivos(texto.codt);
+      next: (respuesta) => {
+        this.subirArchivos(respuesta.datos.codt, respuesta);
       },
       error: (error) => {
         this.guardando = false;
@@ -424,9 +425,12 @@ export class GestionTextosComponent implements OnInit {
     });
   }
 
-  private subirArchivos(codt: number): void {
+  private subirArchivos(
+    codt: number,
+    respuesta: RespuestaApi<TextoDetalle>
+  ): void {
     if (this.archivosNuevos.length === 0) {
-      this.finalizarGuardado();
+      this.finalizarGuardado(respuesta);
       return;
     }
 
@@ -439,7 +443,7 @@ export class GestionTextosComponent implements OnInit {
     );
 
     forkJoin(peticiones).subscribe({
-      next: () => this.finalizarGuardado(),
+      next: () => this.finalizarGuardado(respuesta),
       error: (error) => {
         this.guardando = false;
         this.mostrarMensajeModal(
@@ -455,17 +459,12 @@ export class GestionTextosComponent implements OnInit {
     });
   }
 
-  private finalizarGuardado(): void {
+  private finalizarGuardado(respuesta: RespuestaApi<TextoDetalle>): void {
     this.guardando = false;
     this.mostrarFormulario = false;
     this.paginaActual = 1;
     this.cargarTextos();
-    this.mostrarMensajeModal(
-      'Operacion exitosa',
-      this.modoEdicion
-        ? 'El texto se modifico correctamente.'
-        : 'El texto se registro correctamente.'
-    );
+    this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
   }
 
   solicitarBaja(texto: TextoListado): void {
@@ -473,12 +472,9 @@ export class GestionTextosComponent implements OnInit {
       'Eliminar texto',
       `Desea dar de baja el texto "${texto.titulo}"?`,
       () => this.textoService.darDeBaja(texto.codt).subscribe({
-        next: () => {
+        next: (respuesta) => {
           this.cargarTextos();
-          this.mostrarMensajeModal(
-            'Texto dado de baja',
-            'El texto fue dado de baja correctamente.'
-          );
+          this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
         },
         error: (error) => this.mostrarMensajeModal(
           'Error',
@@ -493,12 +489,9 @@ export class GestionTextosComponent implements OnInit {
       'Habilitar texto',
       `Desea habilitar nuevamente el texto "${texto.titulo}"?`,
       () => this.textoService.habilitar(texto.codt).subscribe({
-        next: () => {
+        next: (respuesta) => {
           this.cargarTextos();
-          this.mostrarMensajeModal(
-            'Texto habilitado',
-            'El texto fue habilitado correctamente.'
-          );
+          this.mostrarMensajeModal(respuesta.titulo, respuesta.mensaje);
         },
         error: (error) => this.mostrarMensajeModal(
           'Error',
